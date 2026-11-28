@@ -1,5 +1,5 @@
-// Corrida: leitura de arquivos GPX/TCX (exportados pelo Strava, Garmin e outros),
-// ritmo e o plano progressivo. Tudo cálculo puro; quem grava e protege é o banco.
+// Corrida, bike e natação: leitura de arquivos GPX/TCX (exportados pelo Strava,
+// Garmin e outros), ritmo e os planos progressivos. Tudo cálculo puro; quem grava e protege é o banco.
 
 import { addDays, todayBRT } from './dates'
 import { isoWeekday } from './plan'
@@ -8,10 +8,15 @@ import { isoWeekday } from './plan'
 // Corridas registradas
 // ---------------------------------------------------------------------------
 
-export type Sport = 'corrida' | 'caminhada' | 'pedal'
+export type Sport = 'corrida' | 'caminhada' | 'pedal' | 'natacao'
 export type RunOrigin = 'gpx' | 'tcx' | 'manual'
 
-export const SPORT_LABEL: Record<Sport, string> = { corrida: 'Corrida', caminhada: 'Caminhada', pedal: 'Pedal' }
+export const SPORT_LABEL: Record<Sport, string> = {
+  corrida: 'Corrida',
+  caminhada: 'Caminhada',
+  pedal: 'Pedal',
+  natacao: 'Natação',
+}
 
 export interface RunDetails {
   sport: Sport
@@ -49,6 +54,7 @@ function round(n: number, places: number): number {
 
 function sportFrom(raw: string | undefined): Sport {
   const t = (raw ?? '').toLowerCase()
+  if (/swim|nata/.test(t)) return 'natacao'
   if (/bik|cycl|ride|pedal/.test(t)) return 'pedal'
   if (/walk|hik|caminh/.test(t)) return 'caminhada'
   return 'corrida'
@@ -181,13 +187,30 @@ export function parseRunFile(text: string, todayIso: string): ParsedRun | null {
   return run
 }
 
-/** Corrida registrada à mão: distância em km ("5,2") e duração em minutos ("31" ou "31:30"). */
+/** Natação mede a distância em metros; os outros esportes, em km. */
+export function distanceUnit(sport: Sport): 'm' | 'km' {
+  return sport === 'natacao' ? 'm' : 'km'
+}
+
+/**
+ * Atividade registrada à mão: distância em km ("5,2"), ou em metros na natação
+ * ("1500"), e duração em minutos ("31" ou "31:30").
+ */
 export function manualRun(
   input: { date: string; distance: string; duration: string; sport: Sport },
   todayIso: string,
 ): ParsedRun | string {
-  const km = Number(input.distance.trim().replace(',', '.'))
-  if (!Number.isFinite(km) || km <= 0 || km > 500) return 'Informe a distância em km (ex.: 5 ou 5,2).'
+  const raw = input.distance.trim()
+  let km: number
+  if (input.sport === 'natacao') {
+    // Metros: aceita "1500" e "1.500".
+    const m = Number(raw.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'))
+    if (!Number.isFinite(m) || m < 25 || m > 20000) return 'Informe a distância em metros (ex.: 750 ou 1500).'
+    km = m / 1000
+  } else {
+    km = Number(raw.replace(',', '.'))
+    if (!Number.isFinite(km) || km <= 0 || km > 500) return 'Informe a distância em km (ex.: 5 ou 5,2).'
+  }
   const d = input.duration.trim()
   const mmss = d.match(/^(\d{1,4}):([0-5]\d)$/)
   const min = mmss ? Number(mmss[1]) + Number(mmss[2]) / 60 : Number(d.replace(',', '.'))
@@ -197,32 +220,44 @@ export function manualRun(
     occurred_on: input.date,
     title: SPORT_LABEL[input.sport],
     source_key: `manual-${input.date}-${Date.now()}`,
-    details: { sport: input.sport, origin: 'manual', distance_km: round(km, 2), duration_min: round(min, 1) },
+    details: { sport: input.sport, origin: 'manual', distance_km: round(km, 3), duration_min: round(min, 1) },
   }
 }
 
-/** Ritmo em min/km: "6:05 /km". */
-export function paceLabel(d: Pick<RunDetails, 'distance_km' | 'duration_min'>): string {
+function mmss(totalSec: number): string {
+  const sec = Math.round(totalSec)
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+}
+
+/** Ritmo: "6:05 /km"; na natação, "2:10 /100 m"; no pedal, velocidade "24,5 km/h". */
+export function paceLabel(d: Pick<RunDetails, 'distance_km' | 'duration_min'> & { sport?: Sport }): string {
   if (!d.distance_km) return ''
-  const secPerKm = Math.round((d.duration_min * 60) / d.distance_km)
-  return `${Math.floor(secPerKm / 60)}:${String(secPerKm % 60).padStart(2, '0')} /km`
+  if (d.sport === 'pedal') return `${km.format(Math.round((d.distance_km / d.duration_min) * 600) / 10)} km/h`
+  if (d.sport === 'natacao') return `${mmss((d.duration_min * 60) / (d.distance_km * 10))} /100 m`
+  return `${mmss((d.duration_min * 60) / d.distance_km)} /km`
 }
 
 const km = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+const meters = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
+
+/** "1.500 m" na natação; "5,2 km" nos outros. */
+export function distanceLabel(d: Pick<RunDetails, 'distance_km' | 'sport'>): string {
+  return d.sport === 'natacao' ? `${meters.format(d.distance_km * 1000)} m` : `${km.format(d.distance_km)} km`
+}
 
 /** "5,2 km · 31 min · 6:03 /km · 42 m de subida" */
 export function runSummary(d: RunDetails): string {
   return [
-    `${km.format(d.distance_km)} km`,
+    distanceLabel(d),
     `${Math.round(d.duration_min)} min`,
-    d.sport !== 'pedal' ? paceLabel(d) : '',
+    paceLabel(d),
     d.elevation_m ? `${d.elevation_m} m de subida` : '',
   ]
     .filter(Boolean)
     .join(' · ')
 }
 
-/** É uma corrida (ou caminhada/pedal) registrada no formato do app? */
+/** É uma corrida (ou caminhada, pedal ou natação) registrada no formato do app? */
 export function isRunDetails(d: unknown): d is RunDetails {
   const x = d as Partial<RunDetails> | null
   return Boolean(x && typeof x === 'object' && x.sport && typeof x.distance_km === 'number' && typeof x.duration_min === 'number')
@@ -232,8 +267,28 @@ export function isRunDetails(d: unknown): d is RunDetails {
 // Plano progressivo
 // ---------------------------------------------------------------------------
 
+/** Esportes com plano progressivo. Cada pessoa pode ter um plano de cada. */
+export type PlanSport = 'corrida' | 'pedal' | 'natacao'
+export const PLAN_SPORTS: PlanSport[] = ['corrida', 'pedal', 'natacao']
+
+export const PLAN_SPORT_LABEL: Record<PlanSport, string> = { corrida: 'Corrida', pedal: 'Bike', natacao: 'Natação' }
+
+/** Atividades registradas que contam para o plano de cada esporte. */
+export function countsFor(planSport: PlanSport, activity: Sport): boolean {
+  return planSport === 'corrida' ? activity === 'corrida' || activity === 'caminhada' : activity === planSport
+}
+
 export type RunGoal = '5k' | '10k' | '21k'
+export type BikeGoal = '40k' | '90k'
+export type SwimGoal = '1000m' | '2000m'
+export type PlanGoal = RunGoal | BikeGoal | SwimGoal
 export type RunLevel = 'iniciante' | 'intermediario'
+
+export interface GoalOption {
+  value: PlanGoal
+  label: string
+  weeks: number
+}
 
 export const GOALS: { value: RunGoal; label: string; km: number; weeks: number }[] = [
   { value: '5k', label: '5 km', km: 5, weeks: 8 },
@@ -241,13 +296,50 @@ export const GOALS: { value: RunGoal; label: string; km: number; weeks: number }
   { value: '21k', label: 'Meia maratona (21 km)', km: 21.1, weeks: 12 },
 ]
 
+export const GOALS_BY_SPORT: Record<PlanSport, GoalOption[]> = {
+  corrida: GOALS,
+  pedal: [
+    { value: '40k', label: 'Pedalar 40 km', weeks: 8 },
+    { value: '90k', label: 'Pedalar 90 km', weeks: 12 },
+  ],
+  natacao: [
+    { value: '1000m', label: 'Nadar 1 km sem parar', weeks: 8 },
+    { value: '2000m', label: 'Nadar 2 km sem parar', weeks: 10 },
+  ],
+}
+
 export const LEVELS: { value: RunLevel; label: string; hint: string }[] = [
   { value: 'iniciante', label: 'Começando agora', hint: 'Ainda não corre 20 minutos sem parar.' },
   { value: 'intermediario', label: 'Já corro', hint: 'Corre 30 minutos sem parar.' },
 ]
 
+export const LEVELS_BY_SPORT: Record<PlanSport, { value: RunLevel; label: string; hint: string }[]> = {
+  corrida: LEVELS,
+  pedal: [
+    { value: 'iniciante', label: 'Começando agora', hint: 'Ainda não pedala 1 hora sem parar.' },
+    { value: 'intermediario', label: 'Já pedalo', hint: 'Pedala 1 hora sem parar.' },
+  ],
+  natacao: [
+    { value: 'iniciante', label: 'Começando agora', hint: 'Sabe nadar, mas ainda não nada 200 m sem parar.' },
+    { value: 'intermediario', label: 'Já nado', hint: 'Nada 500 m sem parar.' },
+  ],
+}
+
+export function goalOption(sport: PlanSport, goal: PlanGoal): GoalOption {
+  const list = GOALS_BY_SPORT[sport]
+  return list.find((g) => g.value === goal) ?? list[0]
+}
+
 export interface RunPlan {
   goal: RunGoal
+  days_per_week: number
+  level: RunLevel
+  starts_on: string
+}
+
+/** Plano de qualquer esporte. A corrida usa o mesmo formato de sempre. */
+export interface SportPlan {
+  goal: PlanGoal
   days_per_week: number
   level: RunLevel
   starts_on: string
@@ -403,4 +495,156 @@ export function planProgress(
     week: next?.week ?? sessions.at(-1)?.week ?? 1,
     doneDates,
   }
+}
+
+// ---------------------------------------------------------------------------
+// Bike e natação: mesma estrutura do plano de corrida (longo crescendo aos
+// poucos, uma semana mais leve a cada quatro, diminuição antes do objetivo).
+// ---------------------------------------------------------------------------
+
+interface WeekShape {
+  weeks: number
+  /** Quanto o longo vale em cada semana (minutos no pedal, metros na natação). */
+  longOf: (w: number) => number
+  recovery: (w: number) => boolean
+}
+
+function weekShape(weeks: number, start: number, peak: number, round: (n: number) => number): WeekShape {
+  const build = Math.max(1, weeks - 2)
+  const recovery = (w: number) => w % 4 === 0 && w < build
+  return {
+    weeks,
+    recovery,
+    longOf: (w) => {
+      const progress = Math.min(1, (w - 1) / Math.max(1, build - 1))
+      let long = start + (peak - start) * progress
+      if (recovery(w)) long *= 0.8
+      if (w === weeks - 1) long *= 0.7
+      return round(long)
+    },
+  }
+}
+
+function sessionsFrom(
+  plan: SportPlan,
+  shape: WeekShape,
+  make: (w: number, i: number, last: boolean, long: number, recovery: boolean) => Omit<RunSession, 'date' | 'week'>,
+): RunSession[] {
+  const days = DAYS[plan.days_per_week] ?? DAYS[3]
+  const monday = addDays(plan.starts_on, 1 - isoWeekday(plan.starts_on))
+  const out: RunSession[] = []
+  for (let w = 1; w <= shape.weeks; w++) {
+    const long = shape.longOf(w)
+    days.forEach((wd, i) => {
+      const date = addDays(monday, (w - 1) * 7 + wd - 1)
+      out.push({ date, week: w, ...make(w, i, i === days.length - 1, long, shape.recovery(w)) })
+    })
+  }
+  return out.filter((x) => x.date >= plan.starts_on)
+}
+
+const metersLabel = (m: number) => `${meters.format(m)} m`
+
+/** Pedal: o longo é medido em minutos; os tiros são de 4 minutos. */
+export function buildBikePlan(plan: SportPlan): RunSession[] {
+  const goal = goalOption('pedal', plan.goal)
+  const beginner = plan.level === 'iniciante'
+  const weeks = goal.weeks + (beginner && goal.value === '90k' ? 2 : 0)
+  const peak = goal.value === '90k' ? 240 : 120
+  const shape = weekShape(weeks, beginner ? 40 : 60, peak, minutesRound)
+  return sessionsFrom(plan, shape, (w, i, last, long, recovery) => {
+    const easy = Math.max(30, minutesRound(long * 0.5))
+    if (w === weeks && last) {
+      return {
+        kind: 'prova',
+        title: `Objetivo: ${goal.label.toLowerCase()}`,
+        minutes: 0,
+        description: `${goal.label} no seu ritmo. Leve água e coma algo a cada 45 minutos.`,
+      }
+    }
+    if (last) {
+      return {
+        kind: 'longo',
+        title: `Longo: ${long} min`,
+        minutes: long,
+        description: `${long} min pedalando leve e constante. Beba água a cada 20 minutos.${recovery ? ' Semana mais leve, para recuperar.' : ''}`,
+      }
+    }
+    if (i === 1 && plan.days_per_week >= 3 && !recovery && w < weeks - 1 && !(beginner && w <= weeks / 2)) {
+      const reps = Math.min(8, 3 + Math.floor(w / 2))
+      return {
+        kind: 'qualidade',
+        title: 'Tiros',
+        minutes: 20 + reps * 7,
+        description: `Aqueça 10 min leve, faça ${reps}× 4 min forte com 3 min leve entre eles e solte 10 min.`,
+      }
+    }
+    return {
+      kind: 'leve',
+      title: `Leve: ${easy} min`,
+      minutes: easy,
+      description: `${easy} min de pedal leve, com cadência confortável.`,
+    }
+  })
+}
+
+function metersRound(n: number): number {
+  return Math.max(100, Math.round(n / 50) * 50)
+}
+
+/** Natação: o longo é medido em metros; os tiros são de 50 m. */
+export function buildSwimPlan(plan: SportPlan): RunSession[] {
+  const goal = goalOption('natacao', plan.goal)
+  const beginner = plan.level === 'iniciante'
+  const weeks = goal.weeks + (beginner && goal.value === '2000m' ? 2 : 0)
+  const target = goal.value === '2000m' ? 2000 : 1000
+  const shape = weekShape(weeks, beginner ? 300 : 600, Math.round(target * 0.9), metersRound)
+  // Uns 2:30 a cada 100 m, contando os descansos.
+  const minutesFor = (m: number) => Math.round((m / 100) * 2.5)
+  return sessionsFrom(plan, shape, (w, i, last, long, recovery) => {
+    const easy = metersRound(long * 0.7)
+    const blocks = beginner && w <= Math.ceil(weeks / 2)
+    if (w === weeks && last) {
+      return {
+        kind: 'prova',
+        title: `Objetivo: ${goal.label.toLowerCase()}`,
+        minutes: minutesFor(target),
+        description: `${goal.label.replace(' sem parar', '')} sem parar, no seu ritmo. Aqueça 100 m bem leve antes.`,
+      }
+    }
+    if (last) {
+      return {
+        kind: 'longo',
+        title: `Longo: ${metersLabel(long)}`,
+        minutes: minutesFor(long),
+        description: blocks
+          ? `Complete ${metersLabel(long)} em blocos de ${w <= 2 ? 25 : 50} m, com 30 s de descanso na borda entre eles.`
+          : `${metersLabel(long)} sem parar, em ritmo confortável.${recovery ? ' Semana mais leve, para recuperar.' : ''}`,
+      }
+    }
+    if (i === 1 && plan.days_per_week >= 3 && !recovery && w < weeks - 1 && !blocks) {
+      const reps = Math.min(12, 6 + w)
+      return {
+        kind: 'qualidade',
+        title: 'Tiros',
+        minutes: minutesFor(300 + reps * 50),
+        description: `Aqueça 200 m leve, faça ${reps}× 50 m forte com 30 s de descanso e solte 100 m.`,
+      }
+    }
+    return {
+      kind: 'leve',
+      title: `Leve: ${metersLabel(easy)}`,
+      minutes: minutesFor(easy),
+      description: blocks
+        ? `${metersLabel(easy)} em blocos de 50 m, com 30 s de descanso. Capriche na respiração.`
+        : `${metersLabel(easy)} leve, alternando 100 m de nado e 50 m de técnica (só pernas ou só braços).`,
+    }
+  })
+}
+
+/** O plano de cada esporte. */
+export function buildSportPlan(sport: PlanSport, plan: SportPlan): RunSession[] {
+  if (sport === 'pedal') return buildBikePlan(plan)
+  if (sport === 'natacao') return buildSwimPlan(plan)
+  return buildRunPlan({ ...plan, goal: plan.goal as RunGoal })
 }

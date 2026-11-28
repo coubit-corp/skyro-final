@@ -9,6 +9,10 @@ import {
   parseTcx,
   planProgress,
   runSummary,
+  buildSportPlan,
+  countsFor,
+  distanceUnit,
+  goalOption,
 } from './running'
 
 // Quatro pontos em linha reta, ~0,5 km entre eles (0,0045° de latitude), 10 min no total.
@@ -105,7 +109,8 @@ describe('ritmo e resumo', () => {
     expect(runSummary({ sport: 'corrida', origin: 'gpx', distance_km: 5.2, duration_min: 31.5, elevation_m: 42 })).toBe(
       '5,2 km · 32 min · 6:03 /km · 42 m de subida',
     )
-    expect(runSummary({ sport: 'pedal', origin: 'gpx', distance_km: 20, duration_min: 60 })).toBe('20 km · 60 min')
+    expect(runSummary({ sport: 'pedal', origin: 'gpx', distance_km: 20, duration_min: 60 })).toBe('20 km · 60 min · 20 km/h')
+    expect(runSummary({ sport: 'natacao', origin: 'manual', distance_km: 1.5, duration_min: 33 })).toBe('1.500 m · 33 min · 2:12 /100 m')
     expect(isRunDetails({ sport: 'corrida', distance_km: 1, duration_min: 5 })).toBe(true)
     expect(isRunDetails({ exercises: [] })).toBe(false)
     expect(isRunDetails(null)).toBe(false)
@@ -169,5 +174,56 @@ describe('planProgress', () => {
     const p = planProgress(s, new Set(['2026-11-24', '2026-11-28']), '2026-11-28')
     expect(p.today?.date).toBe('2026-11-28')
     expect(p.next?.date).toBe('2026-12-01')
+  })
+})
+
+describe('bike e natação', () => {
+  const base = { days_per_week: 3, starts_on: '2026-11-30' } as const
+
+  it('natação em metros: registro à mão, resumo e ritmo por 100 m', () => {
+    const r = manualRun({ date: '2026-11-27', distance: '1.500', duration: '33', sport: 'natacao' }, '2026-11-28')
+    expect(typeof r).not.toBe('string')
+    if (typeof r === 'string') return
+    expect(r.details.distance_km).toBe(1.5)
+    expect(distanceUnit('natacao')).toBe('m')
+    expect(manualRun({ date: '2026-11-27', distance: '10', duration: '5', sport: 'natacao' }, '2026-11-28')).toMatch(/metros/)
+  })
+
+  it('arquivo de natação vira natação', () => {
+    const gpx = `<gpx><trk><name>Mar</name><type>swimming</type><trkseg>
+      <trkpt lat="-23.0" lon="-46.0"><time>2026-11-20T07:00:00Z</time></trkpt>
+      <trkpt lat="-23.009" lon="-46.0"><time>2026-11-20T07:25:00Z</time></trkpt>
+    </trkseg></trk></gpx>`
+    expect(parseRunFile(gpx, '2026-11-28')?.details.sport).toBe('natacao')
+  })
+
+  it('plano de bike: longo cresce em minutos, tiros a partir da metade para iniciante e objetivo no fim', () => {
+    const s = buildSportPlan('pedal', { ...base, goal: '40k', level: 'iniciante' })
+    expect(s.at(-1)).toMatchObject({ kind: 'prova', week: 8 })
+    const longs = s.filter((x) => x.kind === 'longo').map((x) => x.minutes)
+    expect(longs[0]).toBe(40)
+    expect(Math.max(...longs)).toBe(120)
+    expect(s.filter((x) => x.week <= 4).some((x) => x.kind === 'qualidade')).toBe(false)
+    expect(s.some((x) => x.kind === 'qualidade')).toBe(true)
+    expect(buildSportPlan('pedal', { ...base, goal: '90k', level: 'iniciante' }).at(-1)?.week).toBe(14)
+  })
+
+  it('plano de natação: longo em metros, blocos com descanso no começo e nado sem parar no fim', () => {
+    const s = buildSportPlan('natacao', { ...base, goal: '1000m', level: 'iniciante' })
+    const longs = s.filter((x) => x.kind === 'longo')
+    expect(longs[0].title).toBe('Longo: 300 m')
+    expect(longs[0].description).toMatch(/blocos de 25 m/)
+    expect(Math.max(...longs.map((x) => Number(x.title.replace(/\D/g, ''))))).toBe(900)
+    expect(longs.at(-1)!.description).toMatch(/sem parar/)
+    expect(s.at(-1)).toMatchObject({ kind: 'prova', title: 'Objetivo: nadar 1 km sem parar' })
+  })
+
+  it('corrida continua igual pelo buildSportPlan e cada atividade conta no plano certo', () => {
+    const p = { ...base, goal: '5k', level: 'iniciante' } as const
+    expect(buildSportPlan('corrida', p)).toEqual(buildRunPlan(p))
+    expect(countsFor('corrida', 'caminhada')).toBe(true)
+    expect(countsFor('corrida', 'pedal')).toBe(false)
+    expect(countsFor('natacao', 'natacao')).toBe(true)
+    expect(goalOption('natacao', '2000m').label).toBe('Nadar 2 km sem parar')
   })
 })
