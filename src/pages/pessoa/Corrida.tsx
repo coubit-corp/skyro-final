@@ -10,8 +10,9 @@ import { isoWeekday } from '../../lib/plan'
 import {
   buildSportPlan,
   countsFor,
+  distanceOptional,
   distanceUnit,
-  EFFORT,
+  effortFor,
   GOALS_BY_SPORT,
   goalOption,
   LEVELS_BY_SPORT,
@@ -34,18 +35,21 @@ const ACTIVITY: Record<PlanSport, { one: string; many: string; none: string }> =
   corrida: { one: 'a corrida', many: 'Suas corridas', none: 'Nenhuma corrida ainda. Elas aparecem aqui e na sua Evolução.' },
   pedal: { one: 'o pedal', many: 'Seus pedais', none: 'Nenhum pedal ainda. Eles aparecem aqui e na sua Evolução.' },
   natacao: { one: 'a natação', many: 'Suas natações', none: 'Nenhuma natação ainda. Elas aparecem aqui e na sua Evolução.' },
+  hyrox: { one: 'o treino de Hyrox', many: 'Seus treinos de Hyrox', none: 'Nenhum treino de Hyrox ainda. Eles aparecem aqui e na sua Evolução.' },
 }
 
 const INTRO: Record<PlanSport, string> = {
   corrida: 'Um plano que cresce aos poucos e as corridas que você faz, num lugar só.',
   pedal: 'Pedais cada vez mais longos, com treinos de tiro e semanas para recuperar.',
   natacao: 'Da piscina em blocos de 25 m até nadar sem parar, no seu ritmo.',
+  hyrox: '8 voltas de 1 km de corrida + uma estação. Corrida, circuitos e simulados até a prova.',
 }
 
 const MIGRATION_MISSING: Record<PlanSport, string> = {
   corrida: 'A corrida ainda não foi ativada no banco de dados (falta rodar a migration 20261128000004_corrida.sql).',
   pedal: 'O plano de bike ainda não foi ativado no banco de dados (falta rodar a migration 20261129000001_natacao_e_bike.sql).',
   natacao: 'A natação ainda não foi ativada no banco de dados (falta rodar a migration 20261129000001_natacao_e_bike.sql).',
+  hyrox: 'O Hyrox ainda não foi ativado no banco de dados (faltam as migrations 20261129000001_natacao_e_bike.sql e 20261129000002_hyrox.sql).',
 }
 
 function isPlanSport(v: string | null): v is PlanSport {
@@ -71,7 +75,7 @@ export function Corrida() {
     <section className="space-y-4">
       <PageHeader title={PLAN_SPORT_LABEL[sport]} subtitle={INTRO[sport]} back={{ to: '/plano', label: 'Meu plano' }} />
 
-      <div className="grid grid-cols-3 rounded-2xl bg-lavender-soft p-1" role="tablist" aria-label="Esporte">
+      <div className="grid grid-cols-4 rounded-2xl bg-lavender-soft p-1" role="tablist" aria-label="Esporte">
         {PLAN_SPORTS.map((s) => (
           <button
             key={s}
@@ -157,6 +161,8 @@ export function Corrida() {
         Plano de orientação geral. Se sentir dor ou tiver alguma limitação, pare e fale com um profissional.
         {sport === 'natacao' && ' Nade em piscina ou local com supervisão.'}
         {sport === 'pedal' && ' Use capacete e prefira ciclovias ou locais com pouco trânsito.'}
+        {sport === 'hyrox' &&
+          ' Sem SkiErg ou trenó na academia? Troque por remo ou tiros curtos de corrida. Aumente as cargas só com a técnica firme.'}
       </p>
 
       {importing && <ImportRuns todayIso={todayIso} onClose={() => setImporting(false)} />}
@@ -204,7 +210,7 @@ function PlanView({
             <p className="mt-1 text-sm text-white/80">
               {p.next.date === todayIso ? 'Hoje' : evolutionDate(p.next.date, todayIso)} · {p.next.description}
             </p>
-            <p className="mt-2 text-xs text-white/70">{EFFORT[p.next.kind]}</p>
+            <p className="mt-2 text-xs text-white/70">{effortFor(sport, p.next.kind)}</p>
             {p.today && !p.doneDates.has(todayIso) && (
               <button type="button" className="mt-3 min-h-11 rounded-full bg-lavender px-4 text-sm font-semibold text-black" onClick={onLog}>
                 Registrar {ACTIVITY[sport].one} de hoje
@@ -408,6 +414,7 @@ function ManualRun({ sport: planSport, todayIso, onClose }: { sport: PlanSport; 
   const [duration, setDuration] = useState('')
   const [error, setError] = useState<string | null>(null)
   const meters = distanceUnit(sport) === 'm'
+  const optional = distanceOptional(sport)
 
   return (
     <Modal open onClose={onClose} title="Registrar atividade">
@@ -437,11 +444,11 @@ function ManualRun({ sport: planSport, todayIso, onClose }: { sport: PlanSport; 
             <input type="date" className="input" value={date} max={todayIso} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="space-y-1 text-xs font-semibold text-muted">
-            Distância ({meters ? 'm' : 'km'})
+            {optional ? 'Corrida (km, opcional)' : `Distância (${meters ? 'm' : 'km'})`}
             <input
               className="input"
               inputMode={meters ? 'numeric' : 'decimal'}
-              placeholder={meters ? '1500' : '5,2'}
+              placeholder={meters ? '1500' : optional ? '8' : '5,2'}
               value={distance}
               onChange={(e) => setDistance(e.target.value)}
             />
