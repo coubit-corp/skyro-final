@@ -1,65 +1,122 @@
 import { Check, FileUp, Pencil, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ImportRuns } from '../../components/RunImport'
 import { ErrorState, Modal, PageHeader, Skeleton } from '../../components/ui'
-import { useDeleteRunPlan, useRunPlan, useRuns, useSaveRunPlan, useSaveRuns } from '../../hooks/useRunning'
+import { useDeleteRunPlan, useRunPlan, useRuns, useSaveRunPlan, useSaveRuns, type SportPlanState } from '../../hooks/useRunning'
 import { addDays, todayBRT } from '../../lib/dates'
 import { evolutionDate } from '../../lib/evolution'
 import { isoWeekday } from '../../lib/plan'
 import {
-  buildRunPlan,
+  buildSportPlan,
+  countsFor,
+  distanceUnit,
   EFFORT,
-  GOALS,
-  LEVELS,
+  GOALS_BY_SPORT,
+  goalOption,
+  LEVELS_BY_SPORT,
   manualRun,
+  PLAN_SPORT_LABEL,
+  PLAN_SPORTS,
   planProgress,
   runSummary,
   SPORT_LABEL,
-  type RunGoal,
+  type PlanGoal,
+  type PlanSport,
   type RunLevel,
-  type RunPlan,
   type RunSession,
   type Sport,
+  type SportPlan,
 } from '../../lib/running'
 
-/** Corrida: plano progressivo, corridas importadas de GPX/TCX e registradas à mão. */
+/** Como cada esporte chama a atividade do dia. */
+const ACTIVITY: Record<PlanSport, { one: string; many: string; none: string }> = {
+  corrida: { one: 'a corrida', many: 'Suas corridas', none: 'Nenhuma corrida ainda. Elas aparecem aqui e na sua Evolução.' },
+  pedal: { one: 'o pedal', many: 'Seus pedais', none: 'Nenhum pedal ainda. Eles aparecem aqui e na sua Evolução.' },
+  natacao: { one: 'a natação', many: 'Suas natações', none: 'Nenhuma natação ainda. Elas aparecem aqui e na sua Evolução.' },
+}
+
+const INTRO: Record<PlanSport, string> = {
+  corrida: 'Um plano que cresce aos poucos e as corridas que você faz, num lugar só.',
+  pedal: 'Pedais cada vez mais longos, com treinos de tiro e semanas para recuperar.',
+  natacao: 'Da piscina em blocos de 25 m até nadar sem parar, no seu ritmo.',
+}
+
+const MIGRATION_MISSING: Record<PlanSport, string> = {
+  corrida: 'A corrida ainda não foi ativada no banco de dados (falta rodar a migration 20261128000004_corrida.sql).',
+  pedal: 'O plano de bike ainda não foi ativado no banco de dados (falta rodar a migration 20261129000001_natacao_e_bike.sql).',
+  natacao: 'A natação ainda não foi ativada no banco de dados (falta rodar a migration 20261129000001_natacao_e_bike.sql).',
+}
+
+function isPlanSport(v: string | null): v is PlanSport {
+  return (PLAN_SPORTS as string[]).includes(v ?? '')
+}
+
+/** Corrida, bike e natação: plano progressivo de cada esporte e as atividades registradas. */
 export function Corrida() {
   const todayIso = todayBRT()
-  const plan = useRunPlan()
+  const [params, setParams] = useSearchParams()
+  const sport: PlanSport = isPlanSport(params.get('esporte')) ? (params.get('esporte') as PlanSport) : 'corrida'
+  const plan = useRunPlan(sport)
   const runs = useRuns()
   const [editing, setEditing] = useState(false)
   const [importing, setImporting] = useState(false)
   const [manual, setManual] = useState(false)
 
-  const runDates = useMemo(() => new Set((runs.data ?? []).filter((r) => r.details.sport !== 'pedal').map((r) => r.occurred_on)), [runs.data])
-
-  if (plan.isLoading) return <Skeleton className="h-64" />
-  if (plan.error) return <ErrorState message={plan.error.message} onRetry={() => plan.refetch()} />
+  const mine = useMemo(() => (runs.data ?? []).filter((r) => countsFor(sport, r.details.sport)), [runs.data, sport])
+  const runDates = useMemo(() => new Set(mine.map((r) => r.occurred_on)), [mine])
   const current = plan.data?.plan ?? null
 
   return (
     <section className="space-y-4">
-      <PageHeader
-        title="Corrida"
-        subtitle="Um plano que cresce aos poucos e as corridas que você faz, num lugar só."
-        back={{ to: '/plano', label: 'Meu plano' }}
-      />
+      <PageHeader title={PLAN_SPORT_LABEL[sport]} subtitle={INTRO[sport]} back={{ to: '/plano', label: 'Meu plano' }} />
 
-      {!plan.data?.available ? (
-        <p className="card text-sm text-muted">
-          A corrida ainda não foi ativada no banco de dados (falta rodar a migration 20261128000004_corrida.sql).
-        </p>
+      <div className="grid grid-cols-3 rounded-2xl bg-lavender-soft p-1" role="tablist" aria-label="Esporte">
+        {PLAN_SPORTS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="tab"
+            aria-selected={sport === s}
+            onClick={() => {
+              setEditing(false)
+              setParams(s === 'corrida' ? {} : { esporte: s }, { replace: true })
+            }}
+            className={`min-h-11 rounded-xl text-sm font-semibold transition ${
+              sport === s ? 'bg-card text-ink shadow-sm' : 'text-muted'
+            }`}
+          >
+            {PLAN_SPORT_LABEL[s]}
+          </button>
+        ))}
+      </div>
+
+      {plan.isLoading ? (
+        <Skeleton className="h-64" />
+      ) : plan.error ? (
+        <ErrorState message={plan.error.message} onRetry={() => plan.refetch()} />
+      ) : !plan.data?.available ? (
+        <p className="card text-sm text-muted">{MIGRATION_MISSING[sport]}</p>
       ) : (
         <>
           {current && !editing ? (
-            <PlanView plan={current} runDates={runDates} todayIso={todayIso} onEdit={() => setEditing(true)} onLog={() => setManual(true)} />
+            <PlanView
+              key={sport}
+              sport={sport}
+              state={plan.data}
+              plan={current}
+              runDates={runDates}
+              todayIso={todayIso}
+              onEdit={() => setEditing(true)}
+              onLog={() => setManual(true)}
+            />
           ) : (
-            <PlanForm initial={current} todayIso={todayIso} onDone={() => setEditing(false)} />
+            <PlanForm key={sport} sport={sport} state={plan.data} todayIso={todayIso} onDone={() => setEditing(false)} />
           )}
 
           <div className="card space-y-3">
             <div>
-              <h2 className="font-semibold">Registrar corrida</h2>
+              <h2 className="font-semibold">Registrar atividade</h2>
               <p className="text-sm text-muted">Traga o arquivo do Strava, Garmin ou outro app, ou registre à mão.</p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -73,16 +130,16 @@ export function Corrida() {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-lg font-bold">Suas corridas</h2>
+            <h2 className="text-lg font-bold">{ACTIVITY[sport].many}</h2>
             {runs.isLoading ? (
               <Skeleton className="h-24" />
             ) : runs.error ? (
               <ErrorState message={runs.error.message} onRetry={() => runs.refetch()} />
-            ) : (runs.data ?? []).length === 0 ? (
-              <p className="card text-sm text-muted">Nenhuma corrida ainda. Elas aparecem aqui e na sua Evolução.</p>
+            ) : mine.length === 0 ? (
+              <p className="card text-sm text-muted">{ACTIVITY[sport].none}</p>
             ) : (
               <ul className="card divide-y divide-line py-1">
-                {runs.data!.slice(0, 15).map((r) => (
+                {mine.slice(0, 15).map((r) => (
                   <li key={r.id} className="py-2.5 text-sm">
                     <p className="font-semibold break-words">{r.title}</p>
                     <p className="text-muted">
@@ -98,33 +155,39 @@ export function Corrida() {
 
       <p className="text-xs text-muted">
         Plano de orientação geral. Se sentir dor ou tiver alguma limitação, pare e fale com um profissional.
+        {sport === 'natacao' && ' Nade em piscina ou local com supervisão.'}
+        {sport === 'pedal' && ' Use capacete e prefira ciclovias ou locais com pouco trânsito.'}
       </p>
 
       {importing && <ImportRuns todayIso={todayIso} onClose={() => setImporting(false)} />}
-      {manual && <ManualRun todayIso={todayIso} onClose={() => setManual(false)} />}
+      {manual && <ManualRun sport={sport} todayIso={todayIso} onClose={() => setManual(false)} />}
     </section>
   )
 }
 
 function PlanView({
+  sport,
+  state,
   plan,
   runDates,
   todayIso,
   onEdit,
   onLog,
 }: {
-  plan: RunPlan
+  sport: PlanSport
+  state: SportPlanState
+  plan: SportPlan
   runDates: Set<string>
   todayIso: string
   onEdit: () => void
   onLog: () => void
 }) {
-  const sessions = useMemo(() => buildRunPlan(plan), [plan])
+  const sessions = useMemo(() => buildSportPlan(sport, plan), [sport, plan])
   const p = planProgress(sessions, runDates, todayIso)
-  const remove = useDeleteRunPlan()
+  const remove = useDeleteRunPlan(sport)
   const [confirming, setConfirming] = useState(false)
   const [all, setAll] = useState(false)
-  const goal = GOALS.find((g) => g.value === plan.goal)!
+  const goal = goalOption(sport, plan.goal)
   const weeks = sessions.at(-1)?.week ?? 1
   const thisWeek = sessions.filter((s) => s.week === p.week)
   const pct = p.due ? Math.round((p.done / p.due) * 100) : 0
@@ -133,7 +196,7 @@ function PlanView({
     <div className="space-y-3">
       <div className="rounded-card bg-navy p-5 text-white">
         <p className="eyebrow text-lavender">
-          Plano de {goal.label} · semana {Math.min(p.week, weeks)} de {weeks}
+          {goal.label} · semana {Math.min(p.week, weeks)} de {weeks}
         </p>
         {p.next ? (
           <>
@@ -144,7 +207,7 @@ function PlanView({
             <p className="mt-2 text-xs text-white/70">{EFFORT[p.next.kind]}</p>
             {p.today && !p.doneDates.has(todayIso) && (
               <button type="button" className="mt-3 min-h-11 rounded-full bg-lavender px-4 text-sm font-semibold text-black" onClick={onLog}>
-                Registrar a corrida de hoje
+                Registrar {ACTIVITY[sport].one} de hoje
               </button>
             )}
           </>
@@ -159,7 +222,7 @@ function PlanView({
             <span className="font-semibold">
               {p.done} de {p.due}
             </span>{' '}
-            sessões até hoje feitas (vale corrida em outro dia da mesma semana)
+            sessões até hoje feitas (vale atividade em outro dia da mesma semana)
           </p>
           <div className="h-2 overflow-hidden rounded-full bg-chip" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Sessões feitas">
             <div className="h-full rounded-full bg-lavender" style={{ width: `${pct}%` }} />
@@ -180,7 +243,12 @@ function PlanView({
           <Pencil className="h-4 w-4" aria-hidden="true" /> Mudar plano
         </button>
         {confirming ? (
-          <button type="button" className="btn-outline flex-1 text-attention" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <button
+            type="button"
+            className="btn-outline flex-1 text-attention"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate({ legacy: state.legacy })}
+          >
             Confirmar: encerrar
           </button>
         ) : (
@@ -213,7 +281,7 @@ function SessionList({
           <li key={s.date} className="flex items-start gap-3 py-2 text-sm">
             <span
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${done ? 'bg-lavender text-black' : 'bg-chip'}`}
-              aria-label={done ? 'Feita' : past ? 'Sem corrida registrada' : 'A fazer'}
+              aria-label={done ? 'Feita' : past ? 'Sem atividade registrada' : 'A fazer'}
             >
               {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
             </span>
@@ -237,29 +305,45 @@ function nextMonday(todayIso: string): string {
   return wd === 1 ? todayIso : addDays(todayIso, 8 - wd)
 }
 
-function PlanForm({ initial, todayIso, onDone }: { initial: RunPlan | null; todayIso: string; onDone: () => void }) {
-  const save = useSaveRunPlan()
-  const [goal, setGoal] = useState<RunGoal>(initial?.goal ?? '5k')
+function PlanForm({
+  sport,
+  state,
+  todayIso,
+  onDone,
+}: {
+  sport: PlanSport
+  state: SportPlanState
+  todayIso: string
+  onDone: () => void
+}) {
+  const initial = state.plan
+  const save = useSaveRunPlan(sport)
+  const goals = GOALS_BY_SPORT[sport]
+  const [goal, setGoal] = useState<PlanGoal>(initial?.goal ?? goals[0].value)
   const [days, setDays] = useState(initial?.days_per_week ?? 3)
   const [level, setLevel] = useState<RunLevel>(initial?.level ?? 'iniciante')
   const [start, setStart] = useState(initial?.starts_on ?? nextMonday(todayIso))
-  const preview = buildRunPlan({ goal, days_per_week: days, level, starts_on: start })
+  const preview = buildSportPlan(sport, { goal, days_per_week: days, level, starts_on: start })
+  const name = PLAN_SPORT_LABEL[sport].toLowerCase()
 
   return (
     <form
       className="card space-y-4"
       onSubmit={(e) => {
         e.preventDefault()
-        save.mutate({ plan: { goal, days_per_week: days, level, starts_on: start }, exists: Boolean(initial) }, { onSuccess: onDone })
+        save.mutate(
+          { plan: { goal, days_per_week: days, level, starts_on: start }, exists: Boolean(initial), legacy: state.legacy },
+          { onSuccess: onDone },
+        )
       }}
     >
       <div>
-        <h2 className="font-semibold">{initial ? 'Mudar plano de corrida' : 'Montar plano de corrida'}</h2>
+        <h2 className="font-semibold">{initial ? `Mudar plano de ${name}` : `Montar plano de ${name}`}</h2>
         <p className="text-sm text-muted">O treino cresce aos poucos, com semanas mais leves para recuperar.</p>
       </div>
       <fieldset className="space-y-1">
         <legend className="eyebrow mb-1">Objetivo</legend>
-        {GOALS.map((g) => (
+        {goals.map((g) => (
           <label key={g.value} className="flex min-h-11 items-center gap-3 text-sm">
             <input type="radio" name="objetivo" checked={goal === g.value} onChange={() => setGoal(g.value)} /> {g.label}
           </label>
@@ -267,7 +351,7 @@ function PlanForm({ initial, todayIso, onDone }: { initial: RunPlan | null; toda
       </fieldset>
       <fieldset className="space-y-1">
         <legend className="eyebrow mb-1">Onde você está hoje</legend>
-        {LEVELS.map((l) => (
+        {LEVELS_BY_SPORT[sport].map((l) => (
           <label key={l.value} className="flex min-h-11 items-start gap-3 text-sm">
             <input type="radio" name="nivel" className="mt-1" checked={level === l.value} onChange={() => setLevel(l.value)} />
             <span>
@@ -316,16 +400,17 @@ function PlanForm({ initial, todayIso, onDone }: { initial: RunPlan | null; toda
   )
 }
 
-function ManualRun({ todayIso, onClose }: { todayIso: string; onClose: () => void }) {
+function ManualRun({ sport: planSport, todayIso, onClose }: { sport: PlanSport; todayIso: string; onClose: () => void }) {
   const save = useSaveRuns()
-  const [sport, setSport] = useState<Sport>('corrida')
+  const [sport, setSport] = useState<Sport>(planSport)
   const [date, setDate] = useState(todayIso)
   const [distance, setDistance] = useState('')
   const [duration, setDuration] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const meters = distanceUnit(sport) === 'm'
 
   return (
-    <Modal open onClose={onClose} title="Registrar corrida">
+    <Modal open onClose={onClose} title="Registrar atividade">
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -352,8 +437,14 @@ function ManualRun({ todayIso, onClose }: { todayIso: string; onClose: () => voi
             <input type="date" className="input" value={date} max={todayIso} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="space-y-1 text-xs font-semibold text-muted">
-            Distância (km)
-            <input className="input" inputMode="decimal" placeholder="5,2" value={distance} onChange={(e) => setDistance(e.target.value)} />
+            Distância ({meters ? 'm' : 'km'})
+            <input
+              className="input"
+              inputMode={meters ? 'numeric' : 'decimal'}
+              placeholder={meters ? '1500' : '5,2'}
+              value={distance}
+              onChange={(e) => setDistance(e.target.value)}
+            />
           </label>
           <label className="space-y-1 text-xs font-semibold text-muted">
             Duração (min)
