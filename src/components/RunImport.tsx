@@ -5,7 +5,7 @@ import { evolutionDate } from '../lib/evolution'
 import { MAX_RUN_FILES, parseRunFile, RUN_FILE_MAX_BYTES, runSummary, SPORT_LABEL, type ParsedRun } from '../lib/running'
 import { Modal } from './ui'
 
-/** Importar corridas, caminhadas e pedais de arquivos GPX/TCX (Strava, Garmin e outros). */
+/** Importar corridas, caminhadas, pedais e natação de arquivos GPX/TCX (Strava, Garmin e outros). */
 export function ImportRuns({ todayIso, onClose }: { todayIso: string; onClose: () => void }) {
   const save = useSaveRuns()
   const input = useRef<HTMLInputElement>(null)
@@ -37,7 +37,7 @@ export function ImportRuns({ todayIso, onClose }: { todayIso: string; onClose: (
 
   const result = save.data
   return (
-    <Modal open onClose={onClose} title="Importar corridas">
+    <Modal open onClose={onClose} title="Importar atividades">
       {result ? (
         <>
           <p className="text-sm">
@@ -70,7 +70,7 @@ export function ImportRuns({ todayIso, onClose }: { todayIso: string; onClose: (
             accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml"
             className="sr-only"
             onChange={onFiles}
-            aria-label="Arquivos de corrida (GPX ou TCX)"
+            aria-label="Arquivos de atividade (GPX ou TCX)"
           />
           <button type="button" className="btn-outline w-full gap-2" onClick={() => input.current?.click()}>
             <FileUp className="h-4 w-4" aria-hidden="true" /> {found.length ? 'Escolher outros arquivos' : 'Escolher arquivos'}
