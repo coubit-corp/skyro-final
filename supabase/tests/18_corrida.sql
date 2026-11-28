@@ -25,7 +25,7 @@ insert into history_entries (kind, occurred_on, title, details, source) values (
 \echo '-- sem distancia (deve FALHAR):'
 insert into history_entries (kind, occurred_on, title, details, source) values ('treino', current_date, 'x', '{"sport":"corrida","origin":"manual","duration_min":20}', 'corrida');
 \echo '-- esporte desconhecido (deve FALHAR):'
-insert into history_entries (kind, occurred_on, title, details, source) values ('treino', current_date, 'x', '{"sport":"natacao","origin":"manual","distance_km":1,"duration_min":20}', 'corrida');
+insert into history_entries (kind, occurred_on, title, details, source) values ('treino', current_date, 'x', '{"sport":"remo","origin":"manual","distance_km":1,"duration_min":20}', 'corrida');
 \echo '-- duracao zero (deve FALHAR):'
 insert into history_entries (kind, occurred_on, title, details, source) values ('treino', current_date, 'x', '{"sport":"corrida","origin":"manual","distance_km":1,"duration_min":0}', 'corrida');
 \echo '-- corrida no futuro (deve FALHAR):'

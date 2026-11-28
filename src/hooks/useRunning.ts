@@ -1,9 +1,9 @@
-// Corrida: corridas registradas (history_entries com origem 'corrida') e o plano
-// de corrida da pessoa. Quem pode ler e gravar é o banco (RLS); aqui só buscamos e enviamos.
+// Corrida, bike e natação: atividades registradas (history_entries com origem
+// 'corrida') e o plano de cada esporte. Quem pode ler e gravar é o banco (RLS); aqui só buscamos e enviamos.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/auth-context'
-import { isRunDetails, type ParsedRun, type RunDetails, type RunPlan } from '../lib/running'
+import { isRunDetails, type ParsedRun, type PlanSport, type RunDetails, type SportPlan } from '../lib/running'
 import { supabase } from '../lib/supabase'
 
 function useMe(): string | undefined {
@@ -23,7 +23,7 @@ export interface RunEntry {
   details: RunDetails
 }
 
-/** Corridas, caminhadas e pedais registrados, do mais novo para o mais antigo. */
+/** Corridas, caminhadas, pedais e natação registrados, do mais novo para o mais antigo. */
 export function useRuns() {
   const me = useMe()
   return useQuery({
@@ -62,10 +62,13 @@ export function useSaveRuns() {
         .upsert(rows, { onConflict: 'person_id,source,source_key', ignoreDuplicates: true })
         .select('id')
       if (error) {
+        const swim = runs.some((r) => r.details.sport === 'natacao')
         throw new Error(
           unavailable(error.message)
             ? 'A corrida ainda não foi ativada no banco de dados (falta rodar a migration 20261128000004_corrida.sql).'
-            : `Não deu para salvar. Tente de novo. (${error.message})`,
+            : swim && /corrida_formato/.test(error.message)
+              ? 'A natação ainda não foi ativada no banco de dados (falta rodar a migration 20261129000001_natacao_e_bike.sql).'
+              : `Não deu para salvar. Tente de novo. (${error.message})`,
         )
       }
       const added = data?.length ?? 0
@@ -75,50 +78,80 @@ export function useSaveRuns() {
   })
 }
 
-/** Plano de corrida. null = ainda não criou; undefined em data = recurso fora do banco. */
-export function useRunPlan() {
+/** O banco ainda não tem a coluna sport (falta a migration de natação e bike)? */
+function noSportColumn(message: string): boolean {
+  return /sport/i.test(message) && /column|schema cache|does not exist|could not find/i.test(message)
+}
+
+export interface SportPlanState {
+  plan: SportPlan | null
+  /** O esporte existe no banco. */
+  available: boolean
+  /** Banco sem a coluna sport: só há o plano de corrida, um por pessoa. */
+  legacy: boolean
+}
+
+/** Plano de um esporte. null = ainda não criou. */
+export function useRunPlan(sport: PlanSport) {
   const me = useMe()
   return useQuery({
-    queryKey: ['running_plan', me],
+    queryKey: ['running_plan', me, sport],
     enabled: Boolean(me),
-    queryFn: async (): Promise<{ plan: RunPlan | null; available: boolean }> => {
+    queryFn: async (): Promise<SportPlanState> => {
       const { data, error } = await supabase
         .from('running_plans')
         .select('goal, days_per_week, level, starts_on')
         .eq('person_id', me!)
+        .eq('sport', sport)
         .maybeSingle()
-      if (error) {
-        if (unavailable(error.message)) return { plan: null, available: false }
-        throw new Error(error.message)
+      if (!error) return { plan: (data as SportPlan | null) ?? null, available: true, legacy: false }
+      if (noSportColumn(error.message)) {
+        if (sport !== 'corrida') return { plan: null, available: false, legacy: true }
+        const old = await supabase
+          .from('running_plans')
+          .select('goal, days_per_week, level, starts_on')
+          .eq('person_id', me!)
+          .maybeSingle()
+        if (old.error) throw new Error(old.error.message)
+        return { plan: (old.data as SportPlan | null) ?? null, available: true, legacy: true }
       }
-      return { plan: (data as RunPlan | null) ?? null, available: true }
+      if (unavailable(error.message)) return { plan: null, available: false, legacy: false }
+      throw new Error(error.message)
     },
   })
 }
 
-export function useSaveRunPlan() {
+export function useSaveRunPlan(sport: PlanSport) {
   const me = useMe()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ plan, exists }: { plan: RunPlan; exists: boolean }) => {
+    mutationFn: async ({ plan, exists, legacy }: { plan: SportPlan; exists: boolean; legacy: boolean }) => {
       const row = { goal: plan.goal, days_per_week: plan.days_per_week, level: plan.level, starts_on: plan.starts_on }
-      const { error } = exists
-        ? await supabase.from('running_plans').update(row).eq('person_id', me!)
-        : await supabase.from('running_plans').insert(row)
+      let query
+      if (exists) {
+        query = supabase.from('running_plans').update(row).eq('person_id', me!)
+        if (!legacy) query = query.eq('sport', sport)
+      } else {
+        const insertRow: Record<string, unknown> = legacy ? row : { ...row, sport }
+        query = supabase.from('running_plans').insert(insertRow)
+      }
+      const { error } = await query
       if (error) throw new Error(`Não deu para salvar o plano. (${error.message})`)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['running_plan', me] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['running_plan', me, sport] }),
   })
 }
 
-export function useDeleteRunPlan() {
+export function useDeleteRunPlan(sport: PlanSport) {
   const me = useMe()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from('running_plans').delete().eq('person_id', me!)
+    mutationFn: async ({ legacy }: { legacy: boolean }) => {
+      let query = supabase.from('running_plans').delete().eq('person_id', me!)
+      if (!legacy) query = query.eq('sport', sport)
+      const { error } = await query
       if (error) throw new Error(error.message)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['running_plan', me] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['running_plan', me, sport] }),
   })
 }
