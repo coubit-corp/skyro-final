@@ -12,7 +12,9 @@ import {
   buildSportPlan,
   countsFor,
   distanceUnit,
+  effortFor,
   goalOption,
+  HYROX_STATIONS,
 } from './running'
 
 // Quatro pontos em linha reta, ~0,5 km entre eles (0,0045° de latitude), 10 min no total.
@@ -225,5 +227,41 @@ describe('bike e natação', () => {
     expect(countsFor('corrida', 'pedal')).toBe(false)
     expect(countsFor('natacao', 'natacao')).toBe(true)
     expect(goalOption('natacao', '2000m').label).toBe('Nadar 2 km sem parar')
+  })
+})
+
+describe('Hyrox', () => {
+  const base = { days_per_week: 3, starts_on: '2026-11-30' } as const
+
+  it('simulados crescem em voltas, passam pelas oito estações e terminam na prova completa', () => {
+    const s = buildSportPlan('hyrox', { ...base, goal: 'completar', level: 'iniciante' })
+    expect(s.at(-1)?.week).toBe(14)
+    expect(s.at(-1)).toMatchObject({ kind: 'prova', title: 'Prova ou simulado completo' })
+    const sims = s.filter((x) => x.kind === 'longo')
+    expect(sims[0].title).toBe('Simulado: 2 voltas')
+    expect(sims[0].description).toMatch(/500 m de SkiErg/) // volume reduzido no começo
+    expect(Math.max(...sims.map((x) => Number(x.title.replace(/\D/g, ''))))).toBe(6)
+    const all = sims.map((x) => x.description).join(' ')
+    for (const st of HYROX_STATIONS) expect(all.includes(st.half) || all.includes(st.full)).toBe(true)
+    expect(s.some((x) => x.kind === 'qualidade' && /wall balls/.test(x.description))).toBe(true)
+  })
+
+  it('quem quer baixar o tempo chega a 8 voltas com o volume da prova', () => {
+    const s = buildSportPlan('hyrox', { ...base, goal: 'melhorar', level: 'intermediario' })
+    const sims = s.filter((x) => x.kind === 'longo')
+    expect(Math.max(...sims.map((x) => Number(x.title.replace(/\D/g, ''))))).toBe(8)
+    expect(sims.at(-1)!.description).toMatch(/1\.000 m|100 wall balls|50 m/)
+  })
+
+  it('registro de Hyrox: km de corrida opcionais, sem ritmo no resumo', () => {
+    const r = manualRun({ date: '2026-11-27', distance: '', duration: '75', sport: 'hyrox' }, '2026-11-28')
+    if (typeof r === 'string') throw new Error(r)
+    expect(r.details.distance_km).toBe(0)
+    expect(runSummary(r.details)).toBe('75 min')
+    expect(runSummary({ ...r.details, distance_km: 8 })).toBe('8 km de corrida · 75 min')
+    expect(countsFor('hyrox', 'hyrox')).toBe(true)
+    expect(countsFor('corrida', 'hyrox')).toBe(false)
+    expect(effortFor('hyrox', 'longo')).toMatch(/ritmo de prova/i)
+    expect(effortFor('corrida', 'longo')).toMatch(/Leve e constante/)
   })
 })
