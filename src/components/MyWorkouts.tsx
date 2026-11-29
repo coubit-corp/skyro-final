@@ -65,8 +65,8 @@ export function MyWorkouts() {
           <Footprints className="h-5 w-5" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Corrida, bike e natação</span>
-          <span className="block text-sm text-muted">Planos para correr, pedalar e nadar, e atividades do Strava ou Garmin</span>
+          <span className="block font-semibold">Corrida, bike, natação e Hyrox</span>
+          <span className="block text-sm text-muted">Planos para correr, pedalar, nadar e treinar para o Hyrox</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
       </Link>
