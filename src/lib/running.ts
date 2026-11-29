@@ -8,7 +8,7 @@ import { isoWeekday } from './plan'
 // Corridas registradas
 // ---------------------------------------------------------------------------
 
-export type Sport = 'corrida' | 'caminhada' | 'pedal' | 'natacao'
+export type Sport = 'corrida' | 'caminhada' | 'pedal' | 'natacao' | 'hyrox'
 export type RunOrigin = 'gpx' | 'tcx' | 'manual'
 
 export const SPORT_LABEL: Record<Sport, string> = {
@@ -16,6 +16,7 @@ export const SPORT_LABEL: Record<Sport, string> = {
   caminhada: 'Caminhada',
   pedal: 'Pedal',
   natacao: 'Natação',
+  hyrox: 'Hyrox',
 }
 
 export interface RunDetails {
@@ -188,6 +189,11 @@ export function parseRunFile(text: string, todayIso: string): ParsedRun | null {
 }
 
 /** Natação mede a distância em metros; os outros esportes, em km. */
+/** Hyrox registra só os km de corrida da sessão, e eles podem ficar em branco. */
+export function distanceOptional(sport: Sport): boolean {
+  return sport === 'hyrox'
+}
+
 export function distanceUnit(sport: Sport): 'm' | 'km' {
   return sport === 'natacao' ? 'm' : 'km'
 }
@@ -207,6 +213,8 @@ export function manualRun(
     const m = Number(raw.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'))
     if (!Number.isFinite(m) || m < 25 || m > 20000) return 'Informe a distância em metros (ex.: 750 ou 1500).'
     km = m / 1000
+  } else if (input.sport === 'hyrox' && raw === '') {
+    km = 0
   } else {
     km = Number(raw.replace(',', '.'))
     if (!Number.isFinite(km) || km <= 0 || km > 500) return 'Informe a distância em km (ex.: 5 ou 5,2).'
@@ -231,7 +239,7 @@ function mmss(totalSec: number): string {
 
 /** Ritmo: "6:05 /km"; na natação, "2:10 /100 m"; no pedal, velocidade "24,5 km/h". */
 export function paceLabel(d: Pick<RunDetails, 'distance_km' | 'duration_min'> & { sport?: Sport }): string {
-  if (!d.distance_km) return ''
+  if (!d.distance_km || d.sport === 'hyrox') return ''
   if (d.sport === 'pedal') return `${km.format(Math.round((d.distance_km / d.duration_min) * 600) / 10)} km/h`
   if (d.sport === 'natacao') return `${mmss((d.duration_min * 60) / (d.distance_km * 10))} /100 m`
   return `${mmss((d.duration_min * 60) / d.distance_km)} /km`
@@ -248,7 +256,7 @@ export function distanceLabel(d: Pick<RunDetails, 'distance_km' | 'sport'>): str
 /** "5,2 km · 31 min · 6:03 /km · 42 m de subida" */
 export function runSummary(d: RunDetails): string {
   return [
-    distanceLabel(d),
+    !d.distance_km ? '' : d.sport === 'hyrox' ? `${distanceLabel(d)} de corrida` : distanceLabel(d),
     `${Math.round(d.duration_min)} min`,
     paceLabel(d),
     d.elevation_m ? `${d.elevation_m} m de subida` : '',
@@ -268,10 +276,15 @@ export function isRunDetails(d: unknown): d is RunDetails {
 // ---------------------------------------------------------------------------
 
 /** Esportes com plano progressivo. Cada pessoa pode ter um plano de cada. */
-export type PlanSport = 'corrida' | 'pedal' | 'natacao'
-export const PLAN_SPORTS: PlanSport[] = ['corrida', 'pedal', 'natacao']
+export type PlanSport = 'corrida' | 'pedal' | 'natacao' | 'hyrox'
+export const PLAN_SPORTS: PlanSport[] = ['corrida', 'pedal', 'natacao', 'hyrox']
 
-export const PLAN_SPORT_LABEL: Record<PlanSport, string> = { corrida: 'Corrida', pedal: 'Bike', natacao: 'Natação' }
+export const PLAN_SPORT_LABEL: Record<PlanSport, string> = {
+  corrida: 'Corrida',
+  pedal: 'Bike',
+  natacao: 'Natação',
+  hyrox: 'Hyrox',
+}
 
 /** Atividades registradas que contam para o plano de cada esporte. */
 export function countsFor(planSport: PlanSport, activity: Sport): boolean {
@@ -281,7 +294,8 @@ export function countsFor(planSport: PlanSport, activity: Sport): boolean {
 export type RunGoal = '5k' | '10k' | '21k'
 export type BikeGoal = '40k' | '90k'
 export type SwimGoal = '1000m' | '2000m'
-export type PlanGoal = RunGoal | BikeGoal | SwimGoal
+export type HyroxGoal = 'completar' | 'melhorar'
+export type PlanGoal = RunGoal | BikeGoal | SwimGoal | HyroxGoal
 export type RunLevel = 'iniciante' | 'intermediario'
 
 export interface GoalOption {
@@ -306,6 +320,10 @@ export const GOALS_BY_SPORT: Record<PlanSport, GoalOption[]> = {
     { value: '1000m', label: 'Nadar 1 km sem parar', weeks: 8 },
     { value: '2000m', label: 'Nadar 2 km sem parar', weeks: 10 },
   ],
+  hyrox: [
+    { value: 'completar', label: 'Completar minha primeira prova', weeks: 12 },
+    { value: 'melhorar', label: 'Baixar meu tempo de prova', weeks: 10 },
+  ],
 }
 
 export const LEVELS: { value: RunLevel; label: string; hint: string }[] = [
@@ -322,6 +340,10 @@ export const LEVELS_BY_SPORT: Record<PlanSport, { value: RunLevel; label: string
   natacao: [
     { value: 'iniciante', label: 'Começando agora', hint: 'Sabe nadar, mas ainda não nada 200 m sem parar.' },
     { value: 'intermediario', label: 'Já nado', hint: 'Nada 500 m sem parar.' },
+  ],
+  hyrox: [
+    { value: 'iniciante', label: 'Começando agora', hint: 'Ainda não corre 5 km sem parar ou não treina força.' },
+    { value: 'intermediario', label: 'Já treino', hint: 'Corre 5 km e faz treino de força toda semana.' },
   ],
 }
 
@@ -352,6 +374,13 @@ export const EFFORT: Record<SessionKind, string> = {
   qualidade: 'Moderado a forte nos tiros (esforço 6 a 8 de 10)',
   longo: 'Leve e constante (esforço 4 a 5 de 10)',
   prova: 'No seu ritmo: o objetivo é completar',
+}
+
+/** Esforço de cada sessão; no Hyrox, o longo é o simulado e o tiro é o circuito. */
+export function effortFor(sport: PlanSport, kind: SessionKind): string {
+  if (sport === 'hyrox' && kind === 'longo') return 'Ritmo de prova controlado (esforço 6 a 7 de 10)'
+  if (sport === 'hyrox' && kind === 'qualidade') return 'Moderado a forte, sem perder a técnica (esforço 6 a 8 de 10)'
+  return EFFORT[kind]
 }
 
 export interface RunSession {
@@ -642,8 +671,79 @@ export function buildSwimPlan(plan: SportPlan): RunSession[] {
   })
 }
 
+// ---------------------------------------------------------------------------
+// Hyrox: 8 voltas de 1 km de corrida + uma estação. O plano alterna corrida
+// leve, circuito de estações e simulados com cada vez mais voltas.
+// ---------------------------------------------------------------------------
+
+/** As oito estações, na ordem da prova, com o volume completo e o reduzido. */
+export const HYROX_STATIONS: { name: string; full: string; half: string }[] = [
+  { name: 'SkiErg', full: '1.000 m de SkiErg', half: '500 m de SkiErg' },
+  { name: 'Empurrar trenó', full: '50 m empurrando o trenó', half: '25 m empurrando o trenó' },
+  { name: 'Puxar trenó', full: '50 m puxando o trenó', half: '25 m puxando o trenó' },
+  { name: 'Burpee com salto à frente', full: '80 m de burpee com salto à frente', half: '40 m de burpee com salto à frente' },
+  { name: 'Remo', full: '1.000 m de remo', half: '500 m de remo' },
+  { name: 'Carregar pesos (farmer)', full: '200 m carregando pesos', half: '100 m carregando pesos' },
+  { name: 'Afundo com saco', full: '100 m de afundo com saco de areia', half: '50 m de afundo com saco de areia' },
+  { name: 'Wall ball', full: '100 wall balls', half: '50 wall balls' },
+]
+
+/** Estações da volta i em diante (sem repetir até passar pelas oito). */
+function stationsFrom(start: number, n: number, half: boolean): string[] {
+  return Array.from({ length: n }, (_, k) => {
+    const st = HYROX_STATIONS[(start + k) % HYROX_STATIONS.length]
+    return half ? st.half : st.full
+  })
+}
+
+export function buildHyroxPlan(plan: SportPlan): RunSession[] {
+  const goal = goalOption('hyrox', plan.goal)
+  const beginner = plan.level === 'iniciante'
+  const weeks = goal.weeks + (beginner && goal.value === 'completar' ? 2 : 0)
+  // O longo é o simulado: quantas voltas de 1 km + estação.
+  const peak = goal.value === 'melhorar' ? 8 : 6
+  const shape = weekShape(weeks, beginner ? 2 : 3, peak, (n) => Math.max(2, Math.round(n)))
+  return sessionsFrom(plan, shape, (w, i, last, rounds, recovery) => {
+    const half = beginner ? w <= Math.ceil((weeks * 2) / 3) : w <= Math.ceil(weeks / 3)
+    if (w === weeks && last) {
+      return {
+        kind: 'prova',
+        title: 'Prova ou simulado completo',
+        minutes: 0,
+        description: '8 voltas de 1 km de corrida + estação, na ordem da prova. Aqueça 10 min antes e beba água entre as voltas.',
+      }
+    }
+    if (last) {
+      const list = stationsFrom(w - 1, rounds, half)
+      return {
+        kind: 'longo',
+        title: `Simulado: ${rounds} voltas`,
+        minutes: rounds * (half ? 9 : 12),
+        description: `${rounds} voltas de 1 km de corrida + estação: ${list.join('; ')}.${recovery ? ' Semana mais leve, para recuperar.' : ''}`,
+      }
+    }
+    if (i === 1 && plan.days_per_week >= 3) {
+      const laps = Math.min(5, (recovery ? 1 : 2) + Math.floor(w / 3))
+      return {
+        kind: 'qualidade',
+        title: `Estações: ${laps} voltas`,
+        minutes: 15 + laps * 8,
+        description: `Aqueça 10 min. Faça ${laps} voltas de 250 m de remo, 15 wall balls, 10 burpees com salto à frente e 20 passos de afundo, com 2 min de descanso entre as voltas.`,
+      }
+    }
+    const easy = minutesRound((beginner ? 20 : 30) + w * 2)
+    return {
+      kind: 'leve',
+      title: `Corrida leve: ${easy} min`,
+      minutes: easy,
+      description: `${easy} min de corrida em ritmo de conversa${i === 0 && plan.days_per_week >= 3 ? ', mais 3× 10 agachamentos e 10 flexões no fim' : ''}.`,
+    }
+  })
+}
+
 /** O plano de cada esporte. */
 export function buildSportPlan(sport: PlanSport, plan: SportPlan): RunSession[] {
+  if (sport === 'hyrox') return buildHyroxPlan(plan)
   if (sport === 'pedal') return buildBikePlan(plan)
   if (sport === 'natacao') return buildSwimPlan(plan)
   return buildRunPlan({ ...plan, goal: plan.goal as RunGoal })
