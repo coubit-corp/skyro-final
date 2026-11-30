@@ -59,7 +59,7 @@ A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e *
 
 - **Equipe do paciente:** cada profissional vê quem mais acompanha a pessoa, e a fila indica quem deve puxar a conversa (o personal para treinos perdidos, a nutricionista para água baixa).
 - **Plano na ficha:** cada profissional monta a parte dele (treino, plano alimentar, respiração ou exercícios de fisio), libera as versões adaptadas do treino e vê quanto foi feito nos últimos 7 dias.
-- **Resumo da semana** escrito por IA, cruzando as áreas, e **dica** que chega no Início da pessoa.
+- **Resumo da semana** cruzando as áreas (escrito por IA quando ela está ligada; sem IA, montado pelas regras) e **dica** que chega no Início da pessoa.
 
 ![Ficha do cliente no computador](docs/screenshots/profissional-ficha-desktop.png)
 
@@ -129,7 +129,7 @@ flowchart LR
 
 - **327 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, o strike, as datas, o resumo, o chat, a vitrine e o prompt da IA.
 - **Regras de acesso do banco** testadas num Postgres local, em 20 arquivos de teste: quem pode ver, gravar e revogar o quê.
-- **Acessibilidade (WCAG 2.1 AA):** contraste, rótulos e áreas de toque de 44 px, conferidos com auditoria automática no polimento do app.
+- **Acessibilidade (WCAG 2.1 AA):** contraste, rótulos e áreas de toque de 44 px. As telas de entrada passam na auditoria automática (axe) sem violações, nos temas claro e escuro, de 320 a 1280 px.
 - **Testado em vários tamanhos de tela**, do iPhone SE ao iPad.
 
 ## Rodar localmente
@@ -138,8 +138,16 @@ flowchart LR
 npm install
 ```
 
+Crie o arquivo `.env` a partir do modelo (no Mac e no Linux):
+
 ```bash
 cp .env.example .env
+```
+
+No Windows, no PowerShell:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
 Preencha o `.env` com a URL e a publishable key do Supabase, rode as migrations e os seeds no SQL Editor e então:
@@ -166,8 +174,11 @@ _Valores e preços serão testados com os profissionais entrevistados._
 
 ## Equipe
 
-- Marcelo Molino Falvo
+Projeto da **Coubit**, feito por:
+
 - Guilherme Carvalho de Oliveira
+- Marcelo Molino Falvo
+- Paulo Henrique de Andrade Colugnati
 
 ---
 
