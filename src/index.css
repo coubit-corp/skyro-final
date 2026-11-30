@@ -1,15 +1,16 @@
 @import 'tailwindcss';
 
-/* Paleta e tipografia tiradas dos mockups (docs/mockups). */
+/* Paleta e tipografia da Skyro (lima elétrico sobre preto). */
 @theme {
-  /* Visual neutro (preto e branco) com um único verde de destaque para
-     progresso e itens concluídos. */
+  /* Visual neutro (preto e branco) com um único destaque lima para ação e
+     progresso, e um rosa-coral só para o que precisa de atenção. */
   --color-navy: #0a0a0a;
   --color-navy-soft: #262626;
   --color-primary: #0a0a0a;
   --color-primary-dark: #262626;
-  /* "lavender" virou o verde de destaque; o nome ficou para não mexer nas telas */
-  --color-lavender: #22c55e;
+  /* "lavender" virou o lima de destaque; o nome ficou para não mexer nas telas.
+     No tema claro, um lima escuro: o neon não dá contraste sobre o branco. */
+  --color-lavender: #4d7c0f;
   --color-lavender-soft: #f0f0ee;
   --color-surface: #f6f6f5;
   --color-card: #ffffff;
@@ -17,18 +18,19 @@
   --color-chip: #efefed;
   --color-ink: #0a0a0a;
   --color-muted: #5c5c5c;
-  --color-attention: #9c4420;
-  --color-attention-soft: #fce3d8;
+  --color-attention: #be123c;
+  --color-attention-soft: #ffe4e6;
   --color-gold: #e3a52b;
 
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Inter', system-ui, sans-serif;
+  /* Títulos e números grandes em Archivo, mais pesada; o texto segue em Inter. */
+  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
 
   --radius-card: 0.875rem;
 
   /* Marca da Skyro no logo */
   --color-logo: #0a0a0a;
-  --color-logo-dot: #22c55e;
+  --color-logo-dot: #84cc16;
   --color-wordmark: #0a0a0a;
   /* barras do gráfico de sono abaixo da meta */
   --color-bar-low: #a3a3a3;
@@ -42,29 +44,30 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   /* preto neutro, com cartões em grafite para separar as áreas */
-  --color-surface: #000000;
-  --color-card: #111111;
-  --color-line: #262626;
-  --color-chip: #1c1c1c;
-  --color-ink: #f5f5f5;
-  --color-muted: #a3a3a3;
-  /* botão principal branco com texto preto */
-  --color-primary: #ffffff;
-  --color-primary-dark: #e5e5e5;
-  --color-lavender: #4ade80;
-  --color-lavender-soft: #1a1a1a;
+  --color-surface: #0a0a0a;
+  --color-card: #161616;
+  --color-line: #2a2a2a;
+  --color-chip: #1e1e1e;
+  --color-ink: #fafafa;
+  --color-muted: #a1a1aa;
+  /* botão principal em lima elétrico com texto preto */
+  --color-primary: #c8ff2e;
+  --color-primary-dark: #b4eb1a;
+  --color-lavender: #c8ff2e;
+  --color-lavender-soft: #1c1c1c;
   /* cartões de destaque (XP, strike, cabeçalhos) ficam um pouco acima do fundo */
   --color-navy: #161616;
   --color-navy-soft: #262626;
-  --color-attention: #f0a07a;
-  --color-attention-soft: #3a2119;
+  /* atenção em rosa-coral: não se confunde com o lima do destaque */
+  --color-attention: #ff4d6d;
+  --color-attention-soft: #2e0f16;
   --color-logo: #ffffff;
-  --color-logo-dot: #4ade80;
+  --color-logo-dot: #c8ff2e;
   --color-wordmark: #ffffff;
   --color-bar-low: #404040;
 }
 
-/* No escuro, o fundo "primary" é branco: o texto em cima dele fica preto. */
+/* No escuro, o fundo "primary" é lima: o texto em cima dele fica preto. */
 :root[data-theme='dark'] .bg-primary,
 :root[data-theme='dark'] .btn-primary {
   color: #000000;
