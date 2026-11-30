@@ -13,7 +13,7 @@ Guia técnico para quem vai mexer no código: como rodar, preparar o Supabase, l
 
 ## Como rodar
 
-Pré-requisito: Node.js 20 ou mais novo.
+Pré-requisito: Node.js 22.12 ou mais novo (versões 23 e 25 não são suportadas pelo Vitest).
 
 1. Instale as dependências:
 
