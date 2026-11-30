@@ -27,9 +27,11 @@ Pré-requisito: Node.js 20 ou mais novo.
    cp .env.example .env
    ```
 
+   No Windows (PowerShell): `Copy-Item .env.example .env`. O arquivo precisa ficar na pasta do projeto, ao lado do `package.json`, e se chamar exatamente `.env`.
+
 3. No **SQL Editor** do Supabase, rode **em ordem**, um arquivo por vez (New query → colar → Run):
    1. as migrations de `supabase/migrations/`, na ordem do nome do arquivo
-   2. os seeds `supabase/seed/01_contas_demo.sql`, `02_catalogo_demo.sql`, `03_pacientes_demo.sql`, `04_vitrine_demo.sql` e `05_mensagens_demo.sql`
+   2. os seeds de `supabase/seed/`, de `01_contas_demo.sql` até `11_meus_treinos_demo.sql`, na ordem do nome do arquivo
 
    Rode cada migration uma vez só: rodar de novo dá erro "already exists" (só a `20261118000002_mensagens.sql` pode ser repetida). Se uma parar no meio, o banco fica pela metade; em projeto de teste, o mais simples é recriar o projeto ou apagar as tabelas e começar de novo. Os seeds podem ser rodados de novo quando os dados demo ficarem bagunçados: eles apagam e recriam tudo com as datas de hoje.
 
@@ -135,6 +137,20 @@ docs/            especificação, pitch, análise de mercado, telas do app e gui
 | `20261116000001_perfil.sql` | Configurações de perfil: `profiles.bio` e `avatar_path`, telefone privado (`private_contacts`), horários (`professionals.availability`) e o bucket `avatars` |
 | `20261118000001_vitrine_profissional.sql` | Vitrine do profissional: formação, anos na área, ano de nascimento, experiências e redes sociais (`professionals`), galeria (`professional_media` e bucket `portfolio`) e avaliações (`professional_reviews`), com nota e total recalculados pelo banco |
 | `20261118000002_mensagens.sql` | Mensagens entre a pessoa e o profissional (`messages`), só com compartilhamento ativo |
+| `20261126000001_registro_refeicao.sql` | Nutrição: cada marcação do plano guarda se foi feita, substituída ou "não consegui" (`plan_checks.outcome`), com nota |
+| `20261126000002_permissoes_api.sql` | Permissões da API (`anon` e `authenticated`) para projetos Supabase novos, que podem vir sem os GRANTs padrão |
+| `20261127000001_comunidade.sql` | Comunidade: posts com tema e fotos, comentários, curtidas e denúncias |
+| `20261127000002_desafios.sql` | Clubes e desafios semanais, com participantes e meta pessoal |
+| `20261127000003_pedidos_ajuste.sql` | "A rotina mudou?": pedido de ajuste (`adjustment_requests`), proposta do profissional e decisão da pessoa |
+| `20261127000004_ofertas.sql` | Compare: a oferta de acompanhamento de cada profissional (`professional_offers`) |
+| `20261127000005_evolucao.sql` | Evolução: histórico que a pessoa traz de fora, como treinos do Hevy e marcos (`history_entries`) |
+| `20261127000006_meus_treinos.sql` | Meus treinos: treinos montados pela pessoa (`workout_routines`) e registrados série a série |
+| `20261128000001_equipe_do_paciente.sql` | Função `patient_teams()`: os outros profissionais que acompanham o mesmo paciente, para a fila do profissional |
+| `20261128000002_treino_adaptado.sql` | Treino adaptado ao dia: opções liberadas pelo personal (`plan_adaptations`) e a versão feita em cada dia |
+| `20261128000003_nutricao_detalhada.sql` | Nutrição: macros opcionais, substituições sugeridas e foto da refeição |
+| `20261128000004_corrida.sql` | Corridas importadas (GPX ou TCX) ou registradas à mão, e plano progressivo de corrida (`running_plans`) |
+| `20261129000001_natacao_e_bike.sql` | Natação e bike como atividades, e um plano progressivo por esporte |
+| `20261129000002_hyrox.sql` | Hyrox como atividade e como plano progressivo (completar a primeira prova ou baixar o tempo) |
 
 Regra central, garantida pelo banco (RLS) e não só pela tela: **o profissional só lê a rotina de quem compartilhou com ele, e perde o acesso na hora em que a pessoa revoga.**
 
@@ -163,48 +179,17 @@ Como ligar: seção "Ligar o resumo por IA", acima.
 
 ## Testar as regras de acesso
 
-Com um Postgres local (nunca no Supabase de verdade):
+Com um Postgres local (nunca no Supabase de verdade). Cada arquivo de `supabase/tests/` precisa rodar num banco recém-criado, porque o teste muda o papel da sessão e alguns mudam dados. Este loop faz isso: cria um banco novo por teste, aplica o stub, as migrations e os seeds, roda o teste e apaga o banco.
 
 ```bash
-createdb skyro_teste
+for t in supabase/tests/[0-9][0-9]_*.sql; do
+  case "$t" in *00_stub*) continue;; esac
+  db="skyro_teste_$(basename "$t" .sql)"
+  dropdb --if-exists "$db"; createdb "$db"
+  psql -q -v ON_ERROR_STOP=1 -d "$db" -f supabase/tests/00_stub_supabase.sql $(printf -- '-f %s ' supabase/migrations/*.sql) >/dev/null
+  case "$t" in *01_rls*) ;; *) psql -q -v ON_ERROR_STOP=1 -d "$db" $(printf -- '-f %s ' supabase/seed/*.sql) >/dev/null ;; esac
+  echo "== $t"; psql -d "$db" -f "$t"; dropdb "$db"
+done
 ```
 
-```bash
-psql -d skyro_teste -f supabase/tests/00_stub_supabase.sql -f supabase/migrations/20261113000001_schema_inicial.sql -f supabase/migrations/20261114000001_resumos_ia.sql -f supabase/migrations/20261114000002_cadastro_profissional.sql -f supabase/migrations/20261115000001_aprovacao_registros.sql -f supabase/migrations/20261115000002_planos.sql -f supabase/migrations/20261116000001_perfil.sql -f supabase/migrations/20261118000001_vitrine_profissional.sql -f supabase/migrations/20261118000002_mensagens.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/seed/01_contas_demo.sql -f supabase/seed/02_catalogo_demo.sql -f supabase/seed/03_pacientes_demo.sql -f supabase/seed/04_vitrine_demo.sql -f supabase/seed/05_mensagens_demo.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/02_rls_resumos_ia.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/03_cadastro_profissional.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/04_aprovacao_registros.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/05_planos.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/06_perfil.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/07_vitrine.sql
-```
-
-```bash
-psql -d skyro_teste -f supabase/tests/08_mensagens.sql
-```
-
-Rode um arquivo por comando: cada teste muda o papel da sessão, e o seguinte precisa começar do zero. O 04, o 05 e o 06 mudam dados, então rode cada um num banco recém-criado (com o stub, as migrations e os seeds).
-
-As linhas marcadas com "deve FALHAR" precisam terminar em `ERROR`. O `01_rls.sql` cria os próprios usuários e deve rodar num banco novo, só com o stub e as migrations.
+Como ler o resultado: as linhas marcadas com "deve FALHAR" precisam terminar em `ERROR` (é o banco recusando o que não pode). O `01_rls.sql` cria os próprios usuários e por isso roda só com o stub e as migrations, sem os seeds. Um erro de tabela ou coluna inexistente, ou de sintaxe, é teste quebrado.
