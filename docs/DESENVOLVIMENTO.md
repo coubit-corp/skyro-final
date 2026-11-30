@@ -120,7 +120,7 @@ supabase/
   migrations/    SQL do banco (tabelas + regras de acesso)
   seed/          dados de demonstração
   tests/         testes das regras de acesso num Postgres local
-docs/            especificação, pitch, análise de mercado, mockups e guias
+docs/            especificação, pitch, análise de mercado, telas do app e guias
 ```
 
 ## Banco de dados
