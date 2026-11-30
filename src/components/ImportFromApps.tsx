@@ -32,7 +32,7 @@ export function ImportFromApps() {
         <Row
           icon={<Footprints className="h-5 w-5" aria-hidden="true" />}
           title="Strava, Garmin e outros"
-          subtitle="Corridas, caminhadas e pedal (arquivos GPX ou TCX)"
+          subtitle="Corridas, caminhadas, pedal e natação (arquivos GPX ou TCX)"
           onClick={() => setOpen('corrida')}
         />
       </ul>
