@@ -4,20 +4,23 @@
 @theme {
   /* Visual neutro (preto e branco) com um único destaque ciano para ação e
      progresso, e um rosa-coral só para o que precisa de atenção. */
-  --color-navy: #0a0a0a;
-  --color-navy-soft: #262626;
-  --color-primary: #0a0a0a;
-  --color-primary-dark: #262626;
+  /* Tema claro só em branco e azul: cartões de destaque e botões em ciano
+     escuro (texto branco com contraste AA), sem blocos pretos. */
+  --color-navy: #0e7490;
+  --color-navy-soft: #155e75;
+  --color-primary: #0e7490;
+  --color-primary-dark: #155e75;
   /* "lavender" virou o ciano de destaque; o nome ficou para não mexer nas telas.
      No tema claro, um ciano escuro: o ciano claro não dá contraste sobre o branco. */
   --color-lavender: #0e7490;
-  --color-lavender-soft: #f0f0ee;
-  --color-surface: #f6f6f5;
+  --color-lavender-soft: #ecfeff;
+  --color-surface: #f6fbfc;
   --color-card: #ffffff;
-  --color-line: #e5e5e3;
-  --color-chip: #efefed;
-  --color-ink: #0a0a0a;
-  --color-muted: #5c5c5c;
+  --color-line: #d7e9ee;
+  --color-chip: #e8f5f8;
+  /* texto em azul bem escuro em vez de preto */
+  --color-ink: #0c2a35;
+  --color-muted: #4b6670;
   --color-attention: #be123c;
   --color-attention-soft: #ffe4e6;
   --color-gold: #e3a52b;
@@ -29,11 +32,11 @@
   --radius-card: 0.875rem;
 
   /* Marca da Skyro no logo */
-  --color-logo: #0a0a0a;
-  --color-logo-dot: #06b6d4;
-  --color-wordmark: #0a0a0a;
+  --color-logo: #0e7490;
+  --color-logo-dot: #22d3ee;
+  --color-wordmark: #0c2a35;
   /* barras do gráfico de sono abaixo da meta */
-  --color-bar-low: #a3a3a3;
+  --color-bar-low: #a5c4cc;
 }
 
 /*
@@ -71,6 +74,14 @@
 :root[data-theme='dark'] .bg-primary,
 :root[data-theme='dark'] .btn-primary {
   color: #000000;
+}
+
+/*
+ * Tema claro: dentro dos cartões azuis de destaque (strike, plano, corrida...),
+ * o ciano de destaque fica claro para aparecer sobre o azul.
+ */
+:root:not([data-theme='dark']) .bg-navy {
+  --color-lavender: #a5f3fc;
 }
 
 /* Cartões de destaque ganham uma borda fina no escuro para não sumir no preto. */
