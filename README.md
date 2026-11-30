@@ -6,9 +6,9 @@
 
 Projeto do **Hack Brasil 2026**, trilha 04 (Saúde & bem-estar).
 
-> **Demo:** [skyro-xi.vercel.app](https://skyro-xi.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY](https://youtu.be/tUGil2gNyvY) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
+> **Demo:** [skyro-final.vercel.app](https://skyro-final.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY](https://youtu.be/tUGil2gNyvY) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
 >
-> Para testar sem cadastro, use os botões **"Entrar como pessoa (demo)"**, **"Entrar como profissional (demo)"** e **"Entrar como equipe (demo)"** na tela de login.
+> Para testar sem cadastro, use os botões **"Entrar como pessoa (demo)"** (Lucas) e **"Entrar como profissional (demo)"** (Ana, nutricionista) na tela de entrada. A conta **"Entrar como equipe (demo)"** aprova cadastros de profissionais.
 
 ---
 
@@ -22,40 +22,55 @@ Quando há mais de um profissional, piora: o nutricionista não sabe que a pesso
 
 A Skyro é a **ponte entre a rotina que a pessoa registra no dia a dia e os profissionais que cuidam dela**.
 
-1. **A pessoa registra a rotina:** sono, água, foco, treino e hábitos, com strike para manter o ritmo.
+1. **A pessoa registra a rotina:** sono, água, foco, treino, refeições e hábitos, com strike para manter o ritmo.
 2. **Ela escolhe com quem compartilhar:** encontra profissionais perto dela, **dá consentimento explícito e pode revogar a qualquer momento**.
-3. **O profissional vê quem precisa de atenção hoje** e lê um resumo da semana escrito por IA.
-4. **Ele age antes da próxima consulta:** manda uma dica ou conversa pelo chat, direto no app da pessoa.
+3. **O profissional vê quem precisa de atenção hoje**, o motivo, a regra que gerou o alerta e quem da equipe é o responsável.
+4. **Ele age antes da próxima consulta:** manda uma dica, responde a um pedido de ajuste ou conversa pelo chat, direto no app da pessoa.
 
 ## Como funciona
 
+A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e **"Para profissionais"**, com cadastro, recuperação de senha e contas de demonstração.
+
 ### Para a pessoa
 
-| Início | Rotina | Sua equipe | Compartilhar |
+| Início | Rotina | Plano | Treinos |
 |---|---|---|---|
-| ![Início](docs/screenshots/pessoa-inicio.png) | ![Rotina](docs/screenshots/pessoa-rotina.png) | ![Saúde](docs/screenshots/pessoa-saude.png) | ![Consentimento](docs/screenshots/pessoa-consentimento.png) |
-| Strike, sono, foco e checklist do dia | Hábitos e registro de sono, água, foco e treino | Os profissionais que acompanham a rotina | Consentimento explícito, por profissional |
+| ![Início](docs/screenshots/pessoa-inicio.png) | ![Rotina](docs/screenshots/pessoa-rotina.png) | ![Plano](docs/screenshots/pessoa-plano.png) | ![Treinos](docs/screenshots/pessoa-treinos.png) |
+| Próximo passo, strike e dicas dos profissionais | Hábitos e registro de sono, água, foco e treino | O plano de cada profissional e o treino adaptado ao dia | Planos de corrida, bike, natação e Hyrox |
 
-**Meu plano:** tudo o que a equipe preparou, em quatro abas (Treino, Nutrição, Mente e Fisio). A pessoa marca o que fez no dia e, na fisioterapia, registra a dor de 0 a 10.
+| Entrada | Profissionais | Compartilhar |
+|---|---|---|
+| ![Entrada](docs/screenshots/entrada.png) | ![Profissionais](docs/screenshots/pessoa-saude.png) | ![Consentimento](docs/screenshots/pessoa-consentimento.png) |
+| Uma entrada para a pessoa e outra para o profissional | A equipe que acompanha a rotina e o mapa de quem está perto | Consentimento explícito, com a lista do que cada um vê |
 
-**Meus treinos (com ou sem personal):** a pessoa monta os próprios treinos, registra cada série com carga, repetições e descanso, e vê a evolução e os recordes de cada exercício. A **biblioteca de exercícios** tem vídeo de como fazer e passo a passo para cada um, com filtro por músculo e equipamento, e o mapa do corpo mostra os músculos trabalhados nos últimos 7 dias.
+- **Meu plano:** tudo o que a equipe preparou, em quatro abas (Treino, Nutrição, Mente e Fisio). Na nutrição, cada refeição é marcada como feita, substituída ou "não consegui", com o motivo e foto. Na fisioterapia, a pessoa registra a dor de 0 a 10.
+- **Treino adaptado ao dia:** "Tenho 20 minutos", "Estou sem equipamento" ou "Hoje está difícil", dentro do que o personal liberou. A tela mostra exatamente o que muda e por quê.
+- **Corrida, bike, natação e Hyrox:** um plano progressivo para cada esporte, com semanas mais leves para recuperar e o objetivo no fim (5, 10 ou 21 km; pedalar 40 ou 90 km; nadar 1 ou 2 km; completar ou baixar o tempo no Hyrox).
+- **Meus treinos (com ou sem personal):** a pessoa monta os próprios treinos, registra cada série e vê a evolução e os recordes. A **biblioteca de exercícios** tem vídeo e passo a passo, e o mapa do corpo mostra os músculos trabalhados na semana.
+- **Importar de outros apps:** treinos de musculação do **Hevy** (CSV) e corridas, pedais e natação do **Strava, Garmin** e outros (GPX ou TCX), sem duplicar nada.
+- **"A rotina mudou?":** a pessoa pede um ajuste (trocar o dia, substituir algo, aliviar a semana) e o profissional responde com uma proposta.
 
 ### Para o profissional
 
-| Pacientes | Ficha do paciente | Dica para a pessoa | Cadastro |
-|---|---|---|---|
-| ![Pacientes](docs/screenshots/profissional-pacientes.png) | ![Ficha](docs/screenshots/profissional-ficha.png) | ![Dica](docs/screenshots/pessoa-dica.png) | ![Cadastro](docs/screenshots/profissional-completar-perfil.png) |
-| Quem precisa de atenção aparece primeiro, com o motivo | Semana, alertas e o resumo que cruza sono e treino | A dica chega no Início da pessoa | Perfil com local no mapa e registro do conselho |
+| Hoje | Clientes | Ficha do cliente |
+|---|---|---|
+| ![Hoje](docs/screenshots/profissional-hoje.png) | ![Clientes](docs/screenshots/profissional-pacientes.png) | ![Ficha](docs/screenshots/profissional-ficha.png) |
+| Começa por quem espera retorno: pedidos de ajuste e mensagens | Quem precisa de atenção, o motivo, a próxima ação e o responsável | O alerta com a regra e os registros que o dispararam |
 
-**Plano na ficha do paciente:** cada profissional monta a parte dele (treino, plano alimentar, respiração ou exercícios de fisio), com os dias da semana, e vê quanto foi feito nos últimos 7 dias.
+- **Equipe do paciente:** cada profissional vê quem mais acompanha a pessoa, e a fila indica quem deve puxar a conversa (o personal para treinos perdidos, a nutricionista para água baixa).
+- **Plano na ficha:** cada profissional monta a parte dele (treino, plano alimentar, respiração ou exercícios de fisio), libera as versões adaptadas do treino e vê quanto foi feito nos últimos 7 dias.
+- **Resumo da semana** escrito por IA, cruzando as áreas, e **dica** que chega no Início da pessoa.
+
+![Ficha do cliente no computador](docs/screenshots/profissional-ficha-desktop.png)
 
 ### Também no app
 
-- **Chat** entre a pessoa e cada profissional da equipe dela, com mensagens não lidas e confirmação de leitura. Só conversa quem tem compartilhamento ativo; ao revogar, o profissional perde a conversa.
-- **Vitrine do profissional:** formação, redes sociais, fotos e vídeos e avaliações de quem já foi acompanhado.
-- **Progresso:** XP e nível, Skyro Score da semana, conquistas e resumo semanal, calculados com os registros da própria pessoa.
+- **Chat** entre a pessoa e cada profissional da equipe dela, com confirmação de leitura. Só conversa quem tem compartilhamento ativo; ao revogar, o profissional perde a conversa.
+- **Comunidade e desafios:** posts, clubes e desafios semanais de treino entre amigos.
+- **Vitrine do profissional:** formação, redes sociais, fotos e vídeos, ofertas e avaliações de quem já foi acompanhado.
+- **Evolução:** XP e nível, Skyro Score da semana, conquistas e a história de treinos, refeições e ajustes.
 - **Perto de você:** mapa com os profissionais por perto, para presencial ou online.
-- **Configurações:** perfil, foto e **modo escuro** (claro, escuro ou automático).
+- **Configurações:** perfil, foto, importação de outros apps e tema claro, escuro ou automático.
 
 ## O que nos diferencia
 
@@ -72,9 +87,9 @@ _Pesquisa rápida da equipe, sem acesso aos apps por dentro. Detalhes em [`docs/
 
 ## IA com responsabilidade
 
-- **A IA não decide quem precisa de atenção.** Isso é feito por **regras fixas e explicáveis**:
+- **A IA não decide quem precisa de atenção.** Isso é feito por **regras fixas e explicáveis**, e a ficha mostra a regra e as datas dos registros que dispararam cada alerta:
   - dormiu menos de 6 horas;
-  - faltou a 2 ou mais treinos na semana;
+  - faltou a 2 ou mais treinos na semana (dia sem registro não conta como falta);
   - bebeu menos de 50% da meta de água;
   - ficou 2 dias sem registrar.
 - **A IA só escreve o resumo da semana para o profissional**, cruzando as áreas: "nos dias com menos de 6h de sono, faltou aos treinos".
@@ -112,8 +127,8 @@ flowchart LR
 
 ## Qualidade
 
-- **178 testes automáticos** cobrem as regras de alerta, o strike, as datas, o resumo, o progresso, o chat, a vitrine, o formulário e o prompt da IA.
-- **Regras de acesso do banco** testadas num Postgres local: quem pode ver, gravar e revogar o quê.
+- **327 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, o strike, as datas, o resumo, o chat, a vitrine e o prompt da IA.
+- **Regras de acesso do banco** testadas num Postgres local, em 20 arquivos de teste: quem pode ver, gravar e revogar o quê.
 - **Acessibilidade (WCAG 2.1 AA):** contraste, rótulos e áreas de toque de 44 px, conferidos com auditoria automática no polimento do app.
 - **Testado em vários tamanhos de tela**, do iPhone SE ao iPad.
 
@@ -138,7 +153,7 @@ Passo a passo (Supabase, contas demo, IA e publicação): [`docs/DESENVOLVIMENTO
 ## Próximos passos
 
 - **Validar com pessoas e profissionais reais:** entrevistas e preço da assinatura para profissionais.
-- **Avisos pelo WhatsApp**, treino em grupo, recompensas e integração com relógios.
+- **Avisos pelo WhatsApp**, recompensas e integração direta com relógios (hoje a importação é por arquivo).
 - **Mais especialidades** com o mesmo quadro compartilhado.
 
 ## Modelo de negócio (a validar)
