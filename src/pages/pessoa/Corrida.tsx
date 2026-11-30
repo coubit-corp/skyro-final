@@ -330,7 +330,8 @@ function PlanForm({
   const [level, setLevel] = useState<RunLevel>(initial?.level ?? 'iniciante')
   const [start, setStart] = useState(initial?.starts_on ?? nextMonday(todayIso))
   const preview = buildSportPlan(sport, { goal, days_per_week: days, level, starts_on: start })
-  const name = PLAN_SPORT_LABEL[sport].toLowerCase()
+  // Hyrox é nome próprio; os outros esportes vão em minúscula ("plano de corrida").
+  const name = sport === 'hyrox' ? PLAN_SPORT_LABEL[sport] : PLAN_SPORT_LABEL[sport].toLowerCase()
 
   return (
     <form
