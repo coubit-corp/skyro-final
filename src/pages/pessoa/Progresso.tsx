@@ -79,7 +79,7 @@ export function Progresso() {
               </p>
             </Link>
             <div className="card">
-              <p className="eyebrow">Strike</p>
+              <p className="eyebrow">Sequência</p>
               <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold">
                 <Flame className="h-5 w-5 text-gold" aria-hidden="true" />
                 {data.streak} {data.streak === 1 ? 'dia' : 'dias'}

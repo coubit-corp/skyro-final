@@ -1,7 +1,7 @@
 import { addDays } from './dates'
 
 /**
- * Strike: dias seguidos com pelo menos um hábito marcado.
+ * Sequência: dias seguidos com pelo menos um hábito marcado.
  * Se hoje ainda não tem marcação, conta a partir de ontem (o dia não acabou).
  */
 export function currentStreak(daysWithChecks: Set<string>, todayIso: string): number {

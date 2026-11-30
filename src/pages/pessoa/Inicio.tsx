@@ -47,6 +47,9 @@ export function Inicio() {
   const record = Math.max(bestStreak(daysWithChecks), streak)
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(todayIso, i - 6))
   const todayLog = logs.data?.find((l) => l.log_date === todayIso)
+  // Mesma regra da ficha do profissional (lib/alerts): a última noite é o registro de hoje; se ainda não houver, o de ontem.
+  const yesterdayLog = logs.data?.find((l) => l.log_date === addDays(todayIso, -1))
+  const lastSleep = todayLog?.sleep_hours ?? yesterdayLog?.sleep_hours
   const remaining = (habits.data ?? []).filter((h) => !doneToday.has(h.id)).length
   const nowMinutes = useNowMinutes()
   const next = useMemo(() => nextStep(habits.data ?? [], doneToday, nowMinutes), [habits.data, doneToday, nowMinutes])
@@ -148,13 +151,13 @@ export function Inicio() {
         </div>
       )}
 
-      {/* Strike */}
+      {/* Sequência */}
       {checks.isLoading ? (
         <Skeleton className="h-24" />
       ) : (
         <div className="rounded-card bg-navy p-4 text-white">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-lavender">Strike</span>
+            <span className="font-semibold text-lavender">Sequência</span>
             <span className="text-white/70">Recorde: {record} dias</span>
           </div>
           <p className="mt-1 font-display text-lg font-bold">
@@ -175,9 +178,9 @@ export function Inicio() {
       {/* Sono e foco */}
       <div className="grid grid-cols-2 gap-3">
         <div className="card">
-          <p className="text-xs text-muted">Sono ontem</p>
+          <p className="text-xs text-muted">Sono da última noite</p>
           <p className="mt-1 font-display text-2xl font-bold">
-            {logs.isLoading ? '…' : formatHours(todayLog?.sleep_hours)}
+            {logs.isLoading ? '…' : formatHours(lastSleep)}
           </p>
         </div>
         <div className="card">

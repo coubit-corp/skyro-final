@@ -22,7 +22,7 @@ Quando há mais de um profissional, piora: o nutricionista não sabe que a pesso
 
 A Skyro é a **ponte entre a rotina que a pessoa registra no dia a dia e os profissionais que cuidam dela**.
 
-1. **A pessoa registra a rotina:** sono, água, foco, treino, refeições e hábitos, com strike para manter o ritmo.
+1. **A pessoa registra a rotina:** sono, água, foco, treino, refeições e hábitos, com uma sequência de dias para manter o ritmo.
 2. **Ela escolhe com quem compartilhar:** encontra profissionais perto dela, **dá consentimento explícito e pode revogar a qualquer momento**.
 3. **O profissional vê quem precisa de atenção hoje**, o motivo, a regra que gerou o alerta e quem da equipe é o responsável.
 4. **Ele age antes da próxima consulta:** manda uma dica, responde a um pedido de ajuste ou conversa pelo chat, direto no app da pessoa.
@@ -36,7 +36,7 @@ A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e *
 | Início | Rotina | Plano | Treinos |
 |---|---|---|---|
 | ![Início](docs/screenshots/pessoa-inicio.png) | ![Rotina](docs/screenshots/pessoa-rotina.png) | ![Plano](docs/screenshots/pessoa-plano.png) | ![Treinos](docs/screenshots/pessoa-treinos.png) |
-| Próximo passo, strike e dicas dos profissionais | Hábitos e registro de sono, água, foco e treino | O plano de cada profissional e o treino adaptado ao dia | Planos de corrida, bike, natação e Hyrox |
+| Próximo passo, sequência de dias e dicas dos profissionais | Hábitos e registro de sono, água, foco e treino | O plano de cada profissional e o treino adaptado ao dia | Planos de corrida, bike, natação e Hyrox |
 
 | Entrada | Profissionais | Compartilhar |
 |---|---|---|
@@ -127,8 +127,8 @@ flowchart LR
 
 ## Qualidade
 
-- **327 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, o strike, as datas, o resumo, o chat, a vitrine e o prompt da IA.
-- **Regras de acesso do banco** testadas num Postgres local, em 20 arquivos de teste: quem pode ver, gravar e revogar o quê.
+- **327 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, a sequência de dias, as datas, o resumo, o chat, a vitrine e o prompt da IA.
+- **Regras de acesso do banco** testadas num Postgres local, em 21 arquivos de teste: quem pode ver, gravar e revogar o quê, e as contas demo com senha e e-mail fixos.
 - **Acessibilidade (WCAG 2.1 AA):** contraste, rótulos e áreas de toque de 44 px. As telas de entrada passam na auditoria automática (axe) sem violações, nos temas claro e escuro, de 320 a 1280 px.
 - **Testado em vários tamanhos de tela**, do iPhone SE ao iPad.
 

@@ -189,7 +189,7 @@ export function ProfessionalForm({
       </div>
 
       <div className="card space-y-4">
-        <Field label="Sobre você" error={errors.bio} hint="É o que o paciente lê no seu perfil.">
+        <Field label="Sobre você" error={errors.bio} hint="É o que o cliente lê no seu perfil.">
           {({ id, describedBy }) => (
             <>
               <textarea

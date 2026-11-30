@@ -37,7 +37,7 @@ function summaryLine(p: PatientRow): string {
   const parts: string[] = []
   if (e.workoutsPlanned) parts.push(`Treinos ${e.workoutsDone}/${e.workoutsPlanned}`)
   if (e.lastSleep != null) parts.push(`${formatHours(e.lastSleep)} de sono`)
-  if (p.streak >= 7) parts.push(`Strike de ${p.streak} dias`)
+  if (p.streak >= 7) parts.push(`Sequência de ${p.streak} dias`)
   return parts.join(' · ') || 'Em dia'
 }
 

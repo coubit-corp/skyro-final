@@ -22,7 +22,7 @@ Quem começa a cuidar da saúde com um profissional só o encontra de tempos em 
 
 **Lado da pessoa (paciente/aluno):**
 - monta a rotina (treino, água, foco, sono) e marca o que fez;
-- mantém o strike e ganha pontos por consistência;
+- mantém a sequência e ganha pontos por consistência;
 - encontra um profissional perto dela e escolhe **compartilhar** a rotina com ele (consentimento explícito, revogável);
 - recebe dicas do profissional dentro do app.
 
@@ -35,7 +35,7 @@ Quem começa a cuidar da saúde com um profissional só o encontra de tempos em 
 
 1. **Entre consultas:** o profissional acompanha a rotina real, não só o relato do dia da consulta.
 2. **Alerta e resumo por IA:** o profissional não precisa ler planilhas; a IA aponta quem precisa de atenção e por quê.
-3. **Rotina do jeito da pessoa:** strike e recompensas mantêm o hábito; o profissional entra quando faz sentido.
+3. **Rotina do jeito da pessoa:** sequência e recompensas mantêm o hábito; o profissional entra quando faz sentido.
 
 Concorrentes a comparar (Etapa 2): Doctoralia (catálogo e agenda, sem rotina), Zenklub (terapia online), apps de hábitos (sem profissional).
 
@@ -45,7 +45,7 @@ Concorrentes a comparar (Etapa 2): Doctoralia (catálogo e agenda, sem rotina), 
 
 | # | Tela | Mockup de base |
 |---|---|---|
-| 1 | Início da pessoa: strike, sono, foco, checklist de hoje, card "seu profissional viu..." | MVP · Início |
+| 1 | Início da pessoa: sequência, sono, foco, checklist de hoje, card "seu profissional viu..." | MVP · Início |
 | 2 | Registro do dia: marcar hábitos, horário de sono, água | MVP · Rotina |
 | 3 | Perto de você + perfil do profissional + botão **Compartilhar minha rotina** | MVP · Perto de você / Perfil do profissional |
 | 4 | Painel do profissional: pacientes com status "Atenção" ou "Em dia" | Profissional · Pacientes |
@@ -67,7 +67,7 @@ A IA **não decide** o alerta; ela só escreve o resumo legível para o profissi
 
 ## 7. Uso da IA
 
-Entrada: registros dos últimos 7 dias do paciente (sono, treinos, água, foco, strike) + especialidade do profissional.
+Entrada: registros dos últimos 7 dias do paciente (sono, treinos, água, foco, sequência) + especialidade do profissional.
 Saída: resumo de 3 a 5 linhas em português, com padrões ("nos dias com menos de 6h de sono, faltou ao treino") e um ponto de atenção.
 Limites: a IA não diagnostica, não prescreve e não fala com o paciente diretamente; o texto vai só para o profissional, que decide o que fazer.
 
@@ -106,7 +106,7 @@ Limites: a IA não diagnostica, não prescreve e não fala com o paciente direta
 
 ## 12. Modelo de negócio (a validar)
 
-- **Pessoa:** gratuito (rotina, strike, compartilhar com 1 profissional); Premium com recursos extras (valor fictício: R$ 14,90/mês).
+- **Pessoa:** gratuito (rotina, sequência, compartilhar com 1 profissional); Premium com recursos extras (valor fictício: R$ 14,90/mês).
 - **Profissional:** assinatura do painel com alertas e resumos por IA (preço a testar com os 9 profissionais entrevistados).
 - **Parcerias:** academias e clínicas, identificadas claramente como serviços.
 

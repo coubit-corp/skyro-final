@@ -35,19 +35,19 @@ export function attentionSummary(counts: Record<PatientGroup, number>): {
     sem_registro === 0
       ? ''
       : sem_registro === 1
-        ? '1 paciente sem registro recente'
-        : `${sem_registro} pacientes sem registro recente`
+        ? '1 cliente sem registro recente'
+        : `${sem_registro} clientes sem registro recente`
 
   if (atencao === 0) {
     return {
       count: 0,
-      title: sem_registro === 0 ? 'Todos os pacientes estão em dia' : 'Nenhum paciente com alerta de rotina',
+      title: sem_registro === 0 ? 'Todos os clientes estão em dia' : 'Nenhum cliente com alerta de rotina',
       subtitle: semRegistro || 'sono, treino e água dentro do esperado',
     }
   }
   return {
     count: atencao,
-    title: atencao === 1 ? 'paciente precisa de atenção hoje' : 'pacientes precisam de atenção hoje',
+    title: atencao === 1 ? 'cliente precisa de atenção hoje' : 'clientes precisam de atenção hoje',
     subtitle: semRegistro
       ? `sono curto, treinos perdidos ou pouca água · ${semRegistro}`
       : 'sono curto, treinos perdidos ou pouca água',

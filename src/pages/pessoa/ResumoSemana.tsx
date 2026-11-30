@@ -93,7 +93,7 @@ export function ResumoSemana() {
               <Row icon={Moon} label="Média de sono" value={formatHours(week!.avgSleep == null ? null : Math.round(week!.avgSleep * 6) / 6)} />
               <Row icon={Clock} label="Tempo de foco" value={formatMinutes(week!.focusMinutes)} />
               <Row icon={Droplet} label="Dias com a meta de água" value={`${week!.waterDays}/7`} />
-              <Row icon={Flame} label="Strike" value={`${data.streak} ${data.streak === 1 ? 'dia' : 'dias'}`} />
+              <Row icon={Flame} label="Sequência" value={`${data.streak} ${data.streak === 1 ? 'dia' : 'dias'}`} />
             </ul>
           </div>
 

@@ -44,25 +44,25 @@ describe('groupPatients', () => {
 
 describe('attentionSummary', () => {
   it('todos em dia', () => {
-    expect(attentionSummary({ atencao: 0, sem_registro: 0, em_dia: 3 }).title).toBe('Todos os pacientes estão em dia')
+    expect(attentionSummary({ atencao: 0, sem_registro: 0, em_dia: 3 }).title).toBe('Todos os clientes estão em dia')
   })
 
   it('só sem registro não vira "precisam de atenção"', () => {
     const s = attentionSummary({ atencao: 0, sem_registro: 6, em_dia: 0 })
     expect(s.count).toBe(0)
-    expect(s.title).toBe('Nenhum paciente com alerta de rotina')
-    expect(s.subtitle).toBe('6 pacientes sem registro recente')
+    expect(s.title).toBe('Nenhum cliente com alerta de rotina')
+    expect(s.subtitle).toBe('6 clientes sem registro recente')
   })
 
   it('conta atenção e cita os sem registro à parte', () => {
     const s = attentionSummary({ atencao: 2, sem_registro: 1, em_dia: 3 })
     expect(s.count).toBe(2)
-    expect(s.title).toBe('pacientes precisam de atenção hoje')
-    expect(s.subtitle).toContain('1 paciente sem registro recente')
+    expect(s.title).toBe('clientes precisam de atenção hoje')
+    expect(s.subtitle).toContain('1 cliente sem registro recente')
   })
 
   it('singular', () => {
-    expect(attentionSummary({ atencao: 1, sem_registro: 0, em_dia: 0 }).title).toBe('paciente precisa de atenção hoje')
+    expect(attentionSummary({ atencao: 1, sem_registro: 0, em_dia: 0 }).title).toBe('cliente precisa de atenção hoje')
   })
 })
 

@@ -63,7 +63,7 @@ export function Paciente() {
   if (!patient.data || !derived) {
     return (
       <div className="card space-y-3 text-center">
-        <p className="font-semibold">Este paciente não compartilha mais a rotina com você.</p>
+        <p className="font-semibold">Este cliente não compartilha mais a rotina com você.</p>
         <p className="text-sm text-muted">Quando a pessoa revoga o acesso, os dados dela deixam de aparecer aqui.</p>
         <Link to="/pro/clientes" className="btn-primary">Voltar para clientes</Link>
       </div>
@@ -120,7 +120,7 @@ export function Paciente() {
           {/* Números da semana */}
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-card bg-navy p-3 text-white">
-              <p className="text-xs text-white/70">Strike</p>
+              <p className="text-xs text-white/70">Sequência</p>
               <p className="font-display text-xl font-bold">{derived.streak} {derived.streak === 1 ? 'dia' : 'dias'}</p>
             </div>
             <div className="card p-3">

@@ -9,7 +9,6 @@ Material de planejamento do projeto (Hack Brasil 2026 · Trilha Saúde & bem-est
 | [Skyro-Pitch-v2.pdf](Skyro-Pitch-v2.pdf) | Pitch atualizado (10 slides): novo posicionamento, MVP funcionando, IA e privacidade |
 | [DESENVOLVIMENTO.md](DESENVOLVIMENTO.md) | Guia técnico: stack, como rodar, Supabase, IA, publicação, banco, segurança e testes |
 | [SKYRO-MVP.md](SKYRO-MVP.md) | Especificação do MVP: problema, solução, escopo, regras de alerta, uso da IA, stack, modelo de dados, roteiro da demo e plano de 20 dias |
-| [checklist-e-entrevistas.txt](checklist-e-entrevistas.txt) | Checklist por etapas (problema, concorrentes, validação, produto, testes, pitch) e roteiros de entrevista com clientes e profissionais |
 | [Skyro-pitch.pdf](Skyro-pitch.pdf) | Pitch original (antes do novo posicionamento) |
 | [Skyro-Analise-de-Mercado.pdf](Skyro-Analise-de-Mercado.pdf) | Análise do mercado brasileiro e posicionamento da ideia |
 | [screenshots/](screenshots) | Capturas das telas da versão publicada (lista abaixo) |

@@ -27,7 +27,9 @@ export function Hoje() {
   const conversations = useProConversations()
 
   const unread = useMemo(() => (conversations.data ?? []).filter((c) => c.unread > 0), [conversations.data])
-  const attention = useMemo(() => groupPatients(patients.data ?? []).atencao, [patients.data])
+  const groups = useMemo(() => groupPatients(patients.data ?? []), [patients.data])
+  const attention = groups.atencao
+  const noRecord = groups.sem_registro.length
   const waiting = useMemo(() => {
     const ids = new Set((patients.data ?? []).map((p) => p.id))
     return waitingForPro(requests.data ?? []).filter((r) => ids.has(r.person_id)).length
@@ -76,41 +78,55 @@ export function Hoje() {
         </div>
       ) : (
         <>
-          <PendingAdjustments patients={patients.data!} />
-
-          {unread.length > 0 && (
-            <section aria-label="Mensagens não lidas" className="space-y-2">
-              <h2 className="eyebrow pt-1">Mensagens não lidas · {unread.length}</h2>
-              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {unread.map((c) => (
-                  <li key={c.otherId} className="min-w-0">
-                    <Link
-                      to={`/pro/mensagens/${c.otherId}`}
-                      className="card flex items-center gap-3 transition hover:ring-2 hover:ring-lavender"
-                    >
-                      <Avatar seed={c.other.avatar_seed} photo={c.other.avatar_path} name={c.other.full_name} size={44} />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold">{c.other.full_name}</p>
-                        <p className="text-sm text-muted">{unreadLabel(c.unread)}</p>
-                      </div>
-                      <span className="shrink-0 text-sm font-semibold text-primary">Responder</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {/* No computador: um resumo da carteira no topo e duas colunas (retorno à esquerda, alertas à direita). */}
+          {patients.data!.length > 0 && (
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo dos clientes">
+              <Stat label="Clientes ativos" value={patients.data!.length} to="/pro/clientes" />
+              <Stat label="Precisam de atenção" value={attention.length} tone={attention.length > 0 ? 'alert' : undefined} />
+              <Stat label="Sem registro recente" value={noRecord} />
+              <Stat label="Esperando retorno" value={waiting + unread.length} />
+            </dl>
           )}
 
-          {attention.length > 0 && (
-            <section aria-label="Precisam de atenção" className="space-y-2">
-              <h2 className="eyebrow pt-1">Precisam de atenção · {attention.length}</h2>
-              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {attention.map((p) => (
-                  <PatientCard key={p.id} p={p} />
-                ))}
-              </ul>
-            </section>
-          )}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <div className="space-y-4">
+              <PendingAdjustments patients={patients.data!} />
+
+              {unread.length > 0 && (
+                <section aria-label="Mensagens não lidas" className="space-y-2">
+                  <h2 className="eyebrow pt-1">Mensagens não lidas · {unread.length}</h2>
+                  <ul className="grid grid-cols-1 gap-3">
+                    {unread.map((c) => (
+                      <li key={c.otherId} className="min-w-0">
+                        <Link
+                          to={`/pro/mensagens/${c.otherId}`}
+                          className="card flex items-center gap-3 transition hover:ring-2 hover:ring-lavender"
+                        >
+                          <Avatar seed={c.other.avatar_seed} photo={c.other.avatar_path} name={c.other.full_name} size={44} />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold">{c.other.full_name}</p>
+                            <p className="text-sm text-muted">{unreadLabel(c.unread)}</p>
+                          </div>
+                          <span className="shrink-0 text-sm font-semibold text-primary">Responder</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+
+            {attention.length > 0 && (
+              <section aria-label="Precisam de atenção" className="space-y-2">
+                <h2 className="eyebrow pt-1">Precisam de atenção · {attention.length}</h2>
+                <ul className="grid grid-cols-1 gap-3">
+                  {attention.map((p) => (
+                    <PatientCard key={p.id} p={p} />
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
 
           {pending === 0 && (
             <div className="card text-sm text-muted">
@@ -129,5 +145,21 @@ export function Hoje() {
 
       <DemoBanner />
     </section>
+  )
+}
+
+function Stat({ label, value, to, tone }: { label: string; value: number; to?: string; tone?: 'alert' }) {
+  const body = (
+    <>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className={`mt-1 font-display text-2xl font-bold ${tone === 'alert' ? 'text-attention' : ''}`}>{value}</dd>
+    </>
+  )
+  return to ? (
+    <Link to={to} className="card block transition hover:ring-2 hover:ring-lavender">
+      {body}
+    </Link>
+  ) : (
+    <div className="card">{body}</div>
   )
 }

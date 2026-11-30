@@ -73,7 +73,7 @@ export function Galeria() {
     <section className="space-y-4">
       <div>
         <h2 className="font-display text-xl font-bold">Fotos e vídeos</h2>
-        <p className="text-sm text-muted">Mostre seu trabalho: fotos e vídeos atendendo seus pacientes.</p>
+        <p className="text-sm text-muted">Mostre seu trabalho: fotos e vídeos atendendo seus clientes.</p>
       </div>
 
       {savedMsg && (

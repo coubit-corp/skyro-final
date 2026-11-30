@@ -45,7 +45,7 @@ export function ShowcaseEditor({
     <>
       <fieldset className="card space-y-4">
         <legend className="eyebrow float-left mb-1 w-full">Formação e experiência</legend>
-        <p className="clear-both text-xs text-muted">Tudo opcional. Ajuda o paciente a conhecer sua trajetória.</p>
+        <p className="clear-both text-xs text-muted">Tudo opcional. Ajuda o cliente a conhecer sua trajetória.</p>
 
         <div className="space-y-1.5">
           <label htmlFor={`${id}-edu`} className="text-sm font-semibold">

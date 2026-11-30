@@ -102,7 +102,7 @@ Com o repositório ligado à Vercel, cada merge na `main` publica sozinho.
 | `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
 | `npm run preview` | Serve a versão de produção localmente |
 | `npm run lint` | Procura problemas no código (oxlint) |
-| `npm test` | Testes automáticos (alertas, strike, datas, resumo, formulário, avatar e prompt da IA) |
+| `npm test` | Testes automáticos (alertas, sequência, datas, resumo, formulário, avatar e prompt da IA) |
 | `npm run smoke -- <link>` | Confere se o app publicado está no ar e configurado |
 
 ## Estrutura
@@ -112,7 +112,7 @@ src/
   auth/          sessão, perfil e proteção das rotas (por tipo de conta e perfil completo)
   components/    peças reutilizáveis (navegação, avatar, mapa, formulário…)
   hooks/         consultas ao Supabase (pessoa e profissional) e localização
-  lib/           regras puras e testadas: alertas, resumo, strike, datas, formulário, endereço
+  lib/           regras puras e testadas: alertas, resumo, sequência, datas, formulário, endereço
   pages/
     pessoa/        telas do app da pessoa
     profissional/  telas do painel do profissional
@@ -151,6 +151,7 @@ docs/            especificação, pitch, análise de mercado, telas do app e gui
 | `20261128000004_corrida.sql` | Corridas importadas (GPX ou TCX) ou registradas à mão, e plano progressivo de corrida (`running_plans`) |
 | `20261129000001_natacao_e_bike.sql` | Natação e bike como atividades, e um plano progressivo por esporte |
 | `20261129000002_hyrox.sql` | Hyrox como atividade e como plano progressivo (completar a primeira prova ou baixar o tempo) |
+| `20261130000001_demo_credenciais_fixas.sql` | Contas de demonstração com senha e e-mail fixos: o servidor de Auth não consegue trocá-los, para ninguém trancar os jurados fora da demo |
 
 Regra central, garantida pelo banco (RLS) e não só pela tela: **o profissional só lê a rotina de quem compartilhou com ele, e perde o acesso na hora em que a pessoa revoga.**
 

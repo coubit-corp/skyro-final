@@ -89,7 +89,7 @@ export function MeuPerfil() {
       <section className="space-y-4">
         <div>
           <h2 className="font-display text-xl font-bold">Editar perfil</h2>
-          <p className="text-sm text-muted">As mudanças aparecem para os pacientes assim que você salvar.</p>
+          <p className="text-sm text-muted">As mudanças aparecem para os clientes assim que você salvar.</p>
         </div>
         <ProfessionalForm
           initial={initialValues(name, p)}
@@ -110,7 +110,7 @@ export function MeuPerfil() {
               errors={accountErrors}
               demo={demo}
               photoLabel="Foto profissional"
-              phoneNote="Privado: só você vê. Não aparece no seu perfil nem para os pacientes."
+              phoneNote="Privado: só você vê. Não aparece no seu perfil nem para os clientes."
               onChange={(patch) => {
                 setAccount((a) => ({ ...a, ...patch }))
                 setAccountErrors((e) => ({
@@ -197,7 +197,7 @@ export function MeuPerfil() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-bold">Meu perfil</h2>
-          <p className="text-sm text-muted">É assim que os pacientes te encontram.</p>
+          <p className="text-sm text-muted">É assim que os clientes te encontram.</p>
         </div>
         <button className="btn-outline shrink-0 px-4 py-2" onClick={startEditing}>
           <Pencil className="h-4 w-4" aria-hidden="true" /> Editar
