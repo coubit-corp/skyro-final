@@ -20,7 +20,7 @@ function proIcon(letter: string) {
 
 const meIcon = L.divIcon({
   className: '',
-  html: '<div style="width:22px;height:22px;border-radius:50%;background:#C8FF2E;border:4px solid #0A0A0A;box-shadow:0 0 0 6px rgba(200,255,46,.3)"></div>',
+  html: '<div style="width:22px;height:22px;border-radius:50%;background:#22D3EE;border:4px solid #0A0A0A;box-shadow:0 0 0 6px rgba(34,211,238,.3)"></div>',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 })
