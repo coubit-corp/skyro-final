@@ -8,7 +8,7 @@ import { DEFAULT_LOCATION } from '../lib/geo'
 
 const pinIcon = L.divIcon({
   className: '',
-  html: '<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#16A34A;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
+  html: '<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#C8FF2E;border:3px solid #0A0A0A;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
   iconSize: [30, 30],
   iconAnchor: [15, 30],
 })
