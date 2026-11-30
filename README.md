@@ -134,6 +134,8 @@ flowchart LR
 
 ## Rodar localmente
 
+Precisa do Node.js 22.12 ou mais novo (versões 23 e 25 não são suportadas).
+
 ```bash
 npm install
 ```
