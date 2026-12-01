@@ -6,7 +6,7 @@
 
 Projeto do **Hack Brasil 2026**, trilha 04 (Saúde & bem-estar).
 
-> **Demo:** [skyro-final.vercel.app](https://skyro-final.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY](https://youtu.be/tUGil2gNyvY) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
+> **Demo:** [skyro-final.vercel.app](https://skyro-final.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY]([https://youtu.be/tUGil2gNyvY](https://youtu.be/Nh8DNH2lbVA)) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
 >
 > Para testar sem cadastro, use os botões **"Entrar como pessoa (demo)"** (Lucas) e **"Entrar como profissional (demo)"** (Ana, nutricionista) na tela de entrada. A conta **"Entrar como equipe (demo)"** aprova cadastros de profissionais.
 
