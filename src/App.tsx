@@ -23,6 +23,7 @@ import { AcompanhamentoRedirect } from './components/AcompanhamentoTabs'
 import { AppLayout } from './components/AppLayout'
 import type { NavItem } from './components/BottomNav'
 import { FullScreenLoader } from './components/FullScreenLoader'
+import { NativeBridge } from './components/NativeBridge'
 import { pendingInvitePath } from './lib/invite'
 import { supabaseConfigured } from './lib/supabase'
 import { Configuracoes } from './pages/Configuracoes'
@@ -118,6 +119,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <NativeBridge />
           <Suspense fallback={<FullScreenLoader />}>
             <Routes>
               <Route path="/" element={<RootRedirect />} />

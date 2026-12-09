@@ -8,6 +8,7 @@ import type { Role } from '../lib/database.types'
 import { friendlyError } from '../lib/authErrors'
 import { DEMO_ACCOUNTS } from '../lib/demo'
 import { pendingInvitePath } from '../lib/invite'
+import { authRedirect, isNativeApp } from '../lib/platform'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'entrar' | 'cadastrar' | 'recuperar'
@@ -73,7 +74,7 @@ export function Login() {
     setError(null)
     if (mode === 'recuperar') {
       const { error } = await supabase.auth.resetPasswordForEmail(mail, {
-        redirectTo: `${window.location.origin}/nova-senha`,
+        redirectTo: authRedirect('/nova-senha'),
       })
       if (error) setError(friendlyError(error.message))
       else setInfo(`Se ${mail} tiver cadastro, enviamos um link para criar uma senha nova. Confira também o spam.`)
@@ -84,7 +85,11 @@ export function Login() {
     const { data, error } = await supabase.auth.signUp({
       email: mail,
       password,
-      options: { data: { full_name: fullName.trim(), role: audience } },
+      options: {
+        data: { full_name: fullName.trim(), role: audience },
+        // No app, o link de confirmação volta para o app já com a conta entrando
+        ...(isNativeApp ? { emailRedirectTo: authRedirect('/') } : {}),
+      },
     })
     if (error) setError(friendlyError(error.message))
     else if (!data.session)
