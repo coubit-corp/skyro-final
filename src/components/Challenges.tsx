@@ -28,6 +28,7 @@ import {
 import type { CommunityAuthor } from '../lib/community'
 import { POST_MAX } from '../lib/community'
 import { addDays, todayBRT, weekOf, weekdayShort } from '../lib/dates'
+import { isNativeApp, shareUrl } from '../lib/platform'
 import { Avatar } from './Avatar'
 import { ErrorState, Modal, Skeleton } from './ui'
 
@@ -202,9 +203,14 @@ function ChallengeCard({
   }, [focused])
 
   async function invite() {
-    const url = `${window.location.origin}/convite/${challenge.id}`
+    const url = shareUrl(`/convite/${challenge.id}`)
     try {
-      if (navigator.share) await navigator.share({ title: 'Skyro', text: `Entra comigo no desafio "${challenge.title}"`, url })
+      const text = `Entra comigo no desafio "${challenge.title}"`
+      if (isNativeApp) {
+        // A WebView do Android não tem navigator.share: usa a folha de compartilhar do sistema
+        const { Share } = await import('@capacitor/share')
+        await Share.share({ title: 'Skyro', text, url, dialogTitle: 'Convidar para o desafio' })
+      } else if (navigator.share) await navigator.share({ title: 'Skyro', text, url })
       else {
         await navigator.clipboard.writeText(url)
         setCopied(true)

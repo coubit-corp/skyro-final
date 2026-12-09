@@ -119,7 +119,7 @@ flowchart LR
 
 | Camada | Tecnologia |
 |---|---|
-| App (pessoa e profissional) | React 19, TypeScript, Vite, Tailwind CSS, PWA instalável |
+| App (pessoa e profissional) | React 19, TypeScript, Vite, Tailwind CSS; app nativo Android e iOS com Capacitor |
 | Banco, login e regras de acesso | Supabase: Postgres, Auth e Row Level Security |
 | Mapa e endereços | OpenStreetMap, Leaflet e Nominatim |
 | IA | Modelo de linguagem via API, chamado por uma Supabase Edge Function |
@@ -159,6 +159,14 @@ npm run dev
 ```
 
 Passo a passo (Supabase, contas demo, IA e publicação): [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md).
+
+### App Android e iOS
+
+A Skyro é um app nativo (Capacitor). O APK de teste sai a cada PR no GitHub Actions; para rodar no emulador ou no celular e publicar nas lojas, veja [`docs/APP.md`](docs/APP.md).
+
+```bash
+npm run app:android
+```
 
 ## Próximos passos
 

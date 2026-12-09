@@ -1,0 +1,48 @@
+name: App Android
+
+# Gera o APK de teste a cada mudança. O arquivo fica em Actions → (execução) → Artifacts → skyro-apk.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      # O app precisa do endereço do Supabase dentro dele (a publishable key é pública).
+      # Cadastre VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em Settings → Secrets and variables → Actions.
+      - name: Configura o Supabase
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::warning::Sem VITE_SUPABASE_URL/VITE_SUPABASE_PUBLISHABLE_KEY: o APK abre no aviso de configuração."
+          fi
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$URL" "$KEY" > .env
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Compila o APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyro-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
