@@ -6,7 +6,6 @@ import { homeFor } from '../auth/home'
 import { Logo } from '../components/Logo'
 import type { Role } from '../lib/database.types'
 import { friendlyError } from '../lib/authErrors'
-import { DEMO_ACCOUNTS } from '../lib/demo'
 import { pendingInvitePath } from '../lib/invite'
 import { authRedirect, isNativeApp } from '../lib/platform'
 import { supabase } from '../lib/supabase'
@@ -255,16 +254,6 @@ export function Login() {
           </form>
         </section>
 
-        <section>
-          <button
-            type="button"
-            className="w-full py-2 text-xs font-semibold text-muted hover:text-ink"
-            disabled={busy !== null}
-            onClick={() => signIn(DEMO_ACCOUNTS.team.email, DEMO_ACCOUNTS.team.password, 'team')}
-          >
-            {busy === 'team' ? 'Entrando…' : `${DEMO_ACCOUNTS.team.label}: ${DEMO_ACCOUNTS.team.who.toLowerCase()}`}
-          </button>
-        </section>
       </div>
     </div>
   )
