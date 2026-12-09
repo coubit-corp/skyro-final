@@ -97,7 +97,6 @@ export function Login() {
     setBusy(null)
   }
 
-  const demos = audience === 'person' ? (['person', 'professional'] as const) : (['professional', 'person'] as const)
 
   return (
     <div className="flex min-h-dvh items-start justify-center px-4 py-8 sm:items-center">
@@ -256,25 +255,7 @@ export function Login() {
           </form>
         </section>
 
-        <section className="space-y-2" aria-labelledby="demo-title">
-          <p id="demo-title" className="eyebrow text-center">
-            Só quer conhecer? Entre sem cadastro
-          </p>
-          {demos.map((k) => {
-            const acc = DEMO_ACCOUNTS[k]
-            return (
-              <button
-                key={k}
-                type="button"
-                className="btn-outline flex w-full flex-col items-center gap-0.5 py-3"
-                disabled={busy !== null}
-                onClick={() => signIn(acc.email, acc.password, k)}
-              >
-                <span>{busy === k ? 'Entrando…' : acc.label}</span>
-                <span className="text-xs font-normal text-muted">{acc.who}</span>
-              </button>
-            )
-          })}
+        <section>
           <button
             type="button"
             className="w-full py-2 text-xs font-semibold text-muted hover:text-ink"
@@ -283,7 +264,6 @@ export function Login() {
           >
             {busy === 'team' ? 'Entrando…' : `${DEMO_ACCOUNTS.team.label}: ${DEMO_ACCOUNTS.team.who.toLowerCase()}`}
           </button>
-          <p className="text-center text-xs text-muted">Contas de demonstração com dados fictícios.</p>
         </section>
       </div>
     </div>
