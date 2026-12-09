@@ -22,9 +22,9 @@
   --color-attention-soft: #ffe4e6;
   --color-gold: #e3a52b;
 
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
   /* Títulos e números grandes em Archivo, mais pesada; o texto segue em Inter. */
-  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
+  --font-display: 'Archivo', 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --radius-card: 0.875rem;
 

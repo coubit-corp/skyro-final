@@ -27,6 +27,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Fontes também ficam salvas no aparelho
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Dados do Supabase nunca ficam em cache: só os arquivos do app.
         navigateFallbackDenylist: [/^\/auth\//],
         // Já na primeira visita o service worker assume a aba, para ela receber as próximas versões
