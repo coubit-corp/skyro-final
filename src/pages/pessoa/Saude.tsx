@@ -3,7 +3,7 @@ import { MapPin, MessageSquare } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { ErrorState, PageHeader, SectionTitle, Skeleton } from '../../components/ui'
 import { usePersonConversations } from '../../hooks/useMessages'
 import { useGeolocation } from '../../hooks/useGeolocation'
@@ -133,7 +133,7 @@ export function Saude() {
         </>
       )}
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

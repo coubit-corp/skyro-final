@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { Avatar } from '../../components/Avatar'
 import { CheckinInvite } from '../../components/CheckinInvite'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { PersonUnreadBadge } from '../../components/UnreadBadge'
 import { useGreeting } from '../../hooks/useAccount'
 import { useNowMinutes } from '../../hooks/useNowMinutes'
@@ -266,7 +266,7 @@ export function Inicio() {
         {toggle.isError && <p className="pt-2 text-xs text-attention">Não deu para salvar. Tente de novo.</p>}
       </div>
 
-      <DemoBanner />
+      <HealthNotice />
 
       <Modal
         open={tipOpen}

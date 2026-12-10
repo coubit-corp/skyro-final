@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/auth-context'
 import { PendingAdjustments } from '../../components/Adjustments'
 import { CheckinReportCard } from '../../components/CheckinReports'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { Logo } from '../../components/Logo'
 import { SignOutButton } from '../../components/SignOutButton'
 import { ProUnreadBadge } from '../../components/UnreadBadge'
@@ -155,7 +155,7 @@ export function Hoje() {
         </>
       )}
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

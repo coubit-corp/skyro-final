@@ -1,7 +1,7 @@
 import { MapPin, Scale } from 'lucide-react'
 import { lazy, Suspense, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { ProCard } from '../../components/ProCard'
 import { ChipTabs, ErrorState, PageHeader, SectionTitle, Skeleton } from '../../components/ui'
 import { useGeolocation } from '../../hooks/useGeolocation'
@@ -120,7 +120,7 @@ export function PertoDeVoce() {
       <p className="text-center text-xs text-muted">
         A Skyro usa sua localização só para mostrar quem está perto. Ela não é salva.
       </p>
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

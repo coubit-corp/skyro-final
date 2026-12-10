@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { PendingAdjustments } from '../../components/Adjustments'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { Logo } from '../../components/Logo'
 import { SignOutButton } from '../../components/SignOutButton'
 import { ErrorState, Skeleton } from '../../components/ui'
@@ -194,7 +194,7 @@ export function Pacientes() {
         </div>
       )}
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

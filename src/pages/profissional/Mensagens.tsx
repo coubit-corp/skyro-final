@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { ChatThread } from '../../components/Chat'
 import { ConversationList } from '../../components/ConversationList'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import { useProConversations } from '../../hooks/useMessages'
 import { unreadLabel } from '../../lib/messages'
@@ -96,7 +96,7 @@ export function Mensagens() {
         <p className="text-xs text-muted">
           As mensagens não substituem a consulta. Em caso de urgência, oriente a pessoa a procurar atendimento presencial.
         </p>
-        <DemoBanner />
+        <HealthNotice />
       </div>
     </section>
   )

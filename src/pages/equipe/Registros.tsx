@@ -2,7 +2,7 @@ import { BadgeCheck, CircleX, Clock, ExternalLink, MapPin } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useAuth } from '../../auth/auth-context'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { Logo } from '../../components/Logo'
 import { SignOutButton } from '../../components/SignOutButton'
 import { ErrorState, Modal, Skeleton } from '../../components/ui'
@@ -154,7 +154,7 @@ export function Registros({ view }: { view: View }) {
       <div className="lg:hidden">
         <SignOutButton />
       </div>
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

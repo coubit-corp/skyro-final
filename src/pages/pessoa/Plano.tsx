@@ -5,7 +5,7 @@ import { useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AdjustmentCard } from '../../components/Adjustments'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { MyWorkouts } from '../../components/MyWorkouts'
 import { CheckButton, ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import {
@@ -97,7 +97,7 @@ export function Plano() {
         {current.tab === 'treino' && !solo && <MyWorkouts />}
       </div>
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

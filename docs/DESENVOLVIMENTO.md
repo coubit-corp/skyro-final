@@ -31,9 +31,9 @@ Pré-requisito: Node.js 22.12 ou mais novo (versões 23 e 25 não são suportada
 
 3. No **SQL Editor** do Supabase, rode **em ordem**, um arquivo por vez (New query → colar → Run):
    1. as migrations de `supabase/migrations/`, na ordem do nome do arquivo
-   2. os seeds de `supabase/seed/`, de `01_contas_demo.sql` até `12_conversa_demo.sql`, na ordem do nome do arquivo
+   2. **só em projeto de teste:** os seeds de `supabase/seed/`, de `01_contas_demo.sql` até `12_conversa_demo.sql`, na ordem do nome do arquivo. Eles criam contas e dados fictícios. **Nunca rode os seeds no projeto de produção**; se já rodou, apague tudo com `supabase/limpar_demo.sql`.
 
-   Rode cada migration uma vez só: rodar de novo dá erro "already exists" (só a `20261118000002_mensagens.sql` pode ser repetida). Se uma parar no meio, o banco fica pela metade; em projeto de teste, o mais simples é recriar o projeto ou apagar as tabelas e começar de novo. Os seeds podem ser rodados de novo quando os dados demo ficarem bagunçados: eles apagam e recriam tudo com as datas de hoje.
+   Rode cada migration uma vez só: rodar de novo dá erro "already exists" (só a `20261118000002_mensagens.sql` pode ser repetida). Se uma parar no meio, o banco fica pela metade; em projeto de teste, o mais simples é recriar o projeto ou apagar as tabelas e começar de novo. Em teste, os seeds podem ser rodados de novo quando os dados ficarem bagunçados: eles apagam e recriam tudo com as datas de hoje.
 
 4. Em **Authentication → Sign In / Providers → Email**, desligue **Confirm email** (para criar contas de teste sem clicar no link do e-mail). Em **Authentication → URL Configuration**, coloque `http://localhost:5173` em **Site URL**.
 
@@ -43,20 +43,15 @@ Pré-requisito: Node.js 22.12 ou mais novo (versões 23 e 25 não são suportada
    npm run dev
    ```
 
-### Contas demo
+### Contas de teste (só em projeto de teste)
 
-Os botões "Entrar como … (demo)" da tela de login usam as três primeiras. A senha de todas é `skyro-demo-2026`.
+O app não tem mais botões de demonstração. Com os seeds rodados, entre digitando o e-mail e a senha `skyro-demo-2026` na aba **Entrar**:
 
 | Conta | E-mail |
 |---|---|
 | Cliente (Lucas Martins) | `demo.pessoa@skyro.app` |
 | Profissional (Ana Lima, nutricionista) | `demo.nutri@skyro.app` |
 | Equipe Skyro (aprova registros; só mexe em perfis demo) | `demo.equipe@skyro.app` |
-| Personal do Lucas (Pedro Alves) | `demo.catalogo.3@skyro.app` |
-| Psicólogo do Lucas (Carlos Souza) | `demo.catalogo.1@skyro.app` |
-| Fisio do Lucas (Fernanda Dias) | `demo.catalogo.8@skyro.app` |
-
-As três últimas vêm do seed `02` e não têm botão: para entrar, digite o e-mail e a senha na aba **Entrar**.
 
 ### Ligar o resumo por IA (opcional)
 
@@ -82,7 +77,11 @@ Sem isto o app funciona igual: a ficha do paciente mostra o resumo **montado por
    supabase functions deploy conversa-ia
    ```
 
-A função `conversa-ia` (a assistente que conversa com a pessoa) precisa ser publicada mesmo sem chave: sem `ANTHROPIC_API_KEY`, ela conversa por um roteiro fixo de perguntas e monta o resumo com as respostas. Ela usa a chave de serviço do Supabase (`SUPABASE_SERVICE_ROLE_KEY`), que o Supabase já entrega às Edge Functions; não é preciso cadastrar.
+   ```bash
+   supabase functions deploy excluir-conta
+   ```
+
+A função `excluir-conta` apaga a conta pelo app (Configurações → Conta → Excluir minha conta), exigência das lojas. A função `conversa-ia` (a assistente que conversa com a pessoa) precisa ser publicada mesmo sem chave: sem `ANTHROPIC_API_KEY`, ela conversa por um roteiro fixo de perguntas e monta o resumo com as respostas. Ela usa a chave de serviço do Supabase (`SUPABASE_SERVICE_ROLE_KEY`), que o Supabase já entrega às Edge Functions; não é preciso cadastrar.
 
 Pronto: ao abrir um paciente, o selo do resumo muda de **Automático** para **Escrito por IA**. O resumo é guardado e só é gerado de novo quando há registro novo ou o dia vira. Cada resumo novo é uma chamada paga à API; para desligar, apague o secret e o app volta para o resumo por regras.
 
@@ -126,7 +125,8 @@ src/
 supabase/
   functions/     Edge Functions resumo-semanal (resumo por IA) e conversa-ia (assistente)
   migrations/    SQL do banco (tabelas + regras de acesso)
-  seed/          dados de demonstração
+  seed/          dados fictícios, só para projeto de teste
+  limpar_demo.sql  apaga as contas e os dados fictícios do banco
   tests/         testes das regras de acesso num Postgres local
 docs/            especificação, pitch, análise de mercado, telas do app e guias
 ```

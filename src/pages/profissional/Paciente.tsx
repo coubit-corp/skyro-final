@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
 import { CheckinReportCard } from '../../components/CheckinReports'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { PlanEditor } from '../../components/PlanEditor'
 import { ErrorState, SectionTitle, Skeleton } from '../../components/ui'
 import { useReceivedReports } from '../../hooks/useCheckin'
@@ -288,7 +288,7 @@ export function Paciente() {
         <PlanEditor personId={share.person_id} firstName={firstName} specialty={me.data.specialty} logs={patient.data.logs} />
       )}
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }
