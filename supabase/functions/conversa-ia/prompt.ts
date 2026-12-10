@@ -91,7 +91,7 @@ const CRISIS_PATTERNS = [
 
 /** Sem acentos e em minúsculas, para comparar texto escrito de qualquer jeito. */
 export function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
 
 /** A mensagem fala em risco à própria vida? Regra fixa, sem IA, para errar para o lado da cautela. */
