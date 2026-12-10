@@ -1,7 +1,7 @@
 import { ChevronLeft, Clock, Droplet, Dumbbell, Flame, Lightbulb, Moon, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { ErrorState, Skeleton } from '../../components/ui'
 import { useDailyLogs, useHabitChecks } from '../../hooks/usePersonData'
 import { fromISODate, formatHours, formatMinutes, today } from '../../lib/dates'
@@ -129,7 +129,7 @@ export function ResumoSemana() {
         </>
       )}
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

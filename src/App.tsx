@@ -29,6 +29,7 @@ import { supabaseConfigured } from './lib/supabase'
 import { Configuracoes } from './pages/Configuracoes'
 import { ConfigMissing } from './pages/ConfigMissing'
 import { Convite } from './pages/Convite'
+import { Privacidade, Termos } from './pages/Documento'
 import { Login } from './pages/Login'
 import { NovaSenha } from './pages/NovaSenha'
 import { NotFound } from './pages/NotFound'
@@ -128,6 +129,8 @@ export default function App() {
               <Route path="/entrar" element={<Login />} />
               <Route path="/nova-senha" element={<NovaSenha />} />
               <Route path="/convite/:id" element={<Convite />} />
+              <Route path="/privacidade" element={<Privacidade />} />
+              <Route path="/termos" element={<Termos />} />
 
               {/* App da pessoa */}
               <Route

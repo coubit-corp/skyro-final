@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { DemoBanner } from '../components/DemoBanner'
+import { HealthNotice } from '../components/HealthNotice'
 
 /** Tela provisória: marca a rota e o que vai ser construído nela. */
 export function Placeholder({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
@@ -13,7 +13,7 @@ export function Placeholder({ title, subtitle, children }: { title: string; subt
         Em construção: esta tela chega numa próxima etapa do MVP.
       </div>
       {children}
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

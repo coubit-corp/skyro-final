@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUp, ChevronRight, Flame } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { EvolutionTimeline } from '../../components/Evolution'
 import { ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import { useDailyLogs, useHabitChecks } from '../../hooks/usePersonData'
@@ -155,7 +155,7 @@ export function Progresso() {
 
       <EvolutionTimeline />
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

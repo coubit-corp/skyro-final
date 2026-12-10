@@ -1,7 +1,7 @@
 import { AcompanhamentoTabs } from '../../components/AcompanhamentoTabs'
 import { Droplet, Dumbbell, Minus, Moon, Plus, Timer, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { CheckButton, ErrorState, Modal, PageHeader, Skeleton } from '../../components/ui'
 import {
   useAddHabit,
@@ -121,7 +121,7 @@ export function Rotina() {
         <DayLogForm date={selected} />
       )}
 
-      <DemoBanner />
+      <HealthNotice />
       <AddHabitModal open={adding} onClose={() => setAdding(false)} />
     </section>
   )

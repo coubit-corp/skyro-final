@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import { useMyProfessional } from '../../hooks/useProData'
 import { todayBRT } from '../../lib/dates'
@@ -54,7 +54,7 @@ export function Agenda() {
         horário por mensagem.
       </p>
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

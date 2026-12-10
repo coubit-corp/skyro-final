@@ -6,9 +6,9 @@
 
 Projeto do **Hack Brasil 2026**, trilha 04 (Saúde & bem-estar).
 
-> **Demo:** [skyro-final.vercel.app](https://skyro-final.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY]([https://youtu.be/tUGil2gNyvY](https://youtu.be/Nh8DNH2lbVA)) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
+> **Site:** [skyro-final.vercel.app](https://skyro-final.vercel.app/) · **Vídeo:** [youtu.be/tUGil2gNyvY]([https://youtu.be/tUGil2gNyvY](https://youtu.be/Nh8DNH2lbVA)) · **Pitch:** [`docs/Skyro-Pitch-v2.pdf`](docs/Skyro-Pitch-v2.pdf)
 >
-> Para testar sem cadastro, use os botões **"Entrar como pessoa (demo)"** (Lucas) e **"Entrar como profissional (demo)"** (Ana, nutricionista) na tela de entrada. A conta **"Entrar como equipe (demo)"** aprova cadastros de profissionais.
+> App para Android e iOS: veja [`docs/APP.md`](docs/APP.md) para gerar e publicar nas lojas.
 
 ---
 
@@ -29,7 +29,7 @@ A Skyro é a **ponte entre a rotina que a pessoa registra no dia a dia e os prof
 
 ## Como funciona
 
-A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e **"Para profissionais"**, com cadastro, recuperação de senha e contas de demonstração.
+A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e **"Para profissionais"**, com cadastro, recuperação de senha, exclusão da conta pelo próprio app, Termos de uso e Política de privacidade públicos.
 
 ### Para a pessoa
 
@@ -106,7 +106,7 @@ _Pesquisa rápida da equipe, sem acesso aos apps por dentro. Detalhes em [`docs/
 - **Consentimento explícito e por profissional**, com a lista do que ele vai ver. A pessoa **revoga quando quiser**, e o acesso cai na hora.
 - **Garantido pelo banco, não só pela tela:** o profissional não consegue ler a rotina de quem não compartilhou com ele.
 - **Ninguém se dá selo de "verificado":** o registro do conselho fica "em verificação" até a equipe Skyro conferir na consulta do conselho e aprovar. Se recusar, o profissional vê o motivo e sai da busca até corrigir. Cada decisão fica registrada (quem, quando e o quê).
-- **Foto só se a pessoa quiser:** o padrão é um avatar ilustrado, gerado no próprio app. Quem envia uma foto tem a imagem recortada e reduzida no próprio aparelho antes do envio. As contas e os perfis da demo usam só ilustrações.
+- **Foto só se a pessoa quiser:** o padrão é um avatar ilustrado, gerado no próprio app. Quem envia uma foto tem a imagem recortada e reduzida no próprio aparelho antes do envio.
 - **Telefone sempre privado:** fica numa tabela que só a própria conta lê. Nem o profissional que acompanha a pessoa enxerga.
 
 ## Arquitetura
@@ -165,7 +165,7 @@ Preencha o `.env` com a URL e a publishable key do Supabase, rode as migrations 
 npm run dev
 ```
 
-Passo a passo (Supabase, contas demo, IA e publicação): [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md).
+Passo a passo (Supabase, IA e publicação): [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md).
 
 ### App Android e iOS
 
@@ -199,4 +199,4 @@ Projeto da **Coubit**, feito por:
 
 ---
 
-Versão de demonstração: perfis, avaliações e registros são fictícios. **A Skyro não substitui atendimento profissional e não faz diagnóstico.**
+**A Skyro não substitui atendimento profissional e não faz diagnóstico.**

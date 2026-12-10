@@ -1,8 +1,9 @@
 import { Info } from 'lucide-react'
 import { lazy, Suspense } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
-import { DemoBanner } from '../components/DemoBanner'
+import { DeleteAccount } from '../components/DeleteAccount'
+import { HealthNotice } from '../components/HealthNotice'
 import { ImportFromApps } from '../components/ImportFromApps'
 import { SignOutButton } from '../components/SignOutButton'
 import { ThemePicker } from '../components/ThemePicker'
@@ -54,24 +55,34 @@ export function Configuracoes() {
               Entrou como <span className="font-semibold">{session.user.email}</span>
             </p>
           )}
-          <div className="pt-1">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 pt-1">
             <SignOutButton />
+            <DeleteAccount />
           </div>
         </div>
 
         <div className="card flex items-start gap-3 text-sm text-muted">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <p>
-            Skyro, versão de demonstração do Hack Brasil 2026.
+            Skyro, versão {__APP_VERSION__}.
             {profile?.role === 'person' &&
               ' Seus registros só aparecem para os profissionais com quem você compartilha, e você pode parar de compartilhar quando quiser.'}
             {profile?.role === 'professional' &&
               ' Você só vê a rotina de quem compartilhou com você, e perde o acesso na hora em que a pessoa para de compartilhar.'}
           </p>
         </div>
+
+        <nav className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm font-semibold" aria-label="Documentos">
+          <Link to="/privacidade" className="text-primary">
+            Política de privacidade
+          </Link>
+          <Link to="/termos" className="text-primary">
+            Termos de uso
+          </Link>
+        </nav>
       </div>
 
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

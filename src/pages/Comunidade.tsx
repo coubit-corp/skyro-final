@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import { Avatar } from '../components/Avatar'
 import { ChallengesSection } from '../components/Challenges'
-import { DemoBanner } from '../components/DemoBanner'
+import { HealthNotice } from '../components/HealthNotice'
 import { ChipTabs, ErrorState, Modal, PageHeader, Skeleton } from '../components/ui'
 import { useChallenges } from '../hooks/useChallenges'
 import {
@@ -91,7 +91,7 @@ export function Comunidade() {
       <p className="text-xs text-muted">
         Dicas da comunidade não substituem a orientação do seu profissional. Em caso de urgência, ligue 192 (SAMU).
       </p>
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

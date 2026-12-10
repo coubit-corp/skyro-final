@@ -2,7 +2,7 @@ import { BadgeCheck, ChevronLeft, MessageSquare, Pencil, ShieldCheck, Star } fro
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { OfferDetails } from '../../components/Offer'
 import { Rating } from '../../components/ProCard'
 import { ExperienceCard, MediaGrid, RatingSummary, ReviewForm, ReviewItem, SocialButtons } from '../../components/Showcase'
@@ -232,7 +232,7 @@ export function PerfilProfissional() {
         </div>
       )}
 
-      <DemoBanner />
+      <HealthNotice />
 
       <Modal
         open={reviewOpen}

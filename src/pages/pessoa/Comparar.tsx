@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
-import { DemoBanner } from '../../components/DemoBanner'
+import { HealthNotice } from '../../components/HealthNotice'
 import { Rating } from '../../components/ProCard'
 import { ChipTabs, ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import { useOffers } from '../../hooks/useOffers'
@@ -138,7 +138,7 @@ export function Comparar() {
           </p>
         </>
       )}
-      <DemoBanner />
+      <HealthNotice />
     </section>
   )
 }

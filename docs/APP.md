@@ -47,6 +47,46 @@ lá, é só apertar ▶ com o celular conectado ou um emulador.
 | `npm run app:aab` | Gera o pacote da Play Store em `android/app/build/outputs/bundle/release/` |
 | `npm run app:assets` | Refaz ícones e tela de abertura a partir de `assets/` |
 
+## Antes de publicar (uma vez)
+
+1. **Banco limpo:** no SQL Editor do projeto de produção, rode `supabase/limpar_demo.sql`. Ele apaga as contas
+   e os dados fictícios (Lucas, Ana, profissionais, posts, desafios). No fim ele mostra uma conferência: tudo deve vir 0.
+2. **Sua conta de equipe:** crie sua conta pelo app e dê o papel de equipe a ela pelo comando que está no fim do
+   `limpar_demo.sql`. Sem isso, ninguém aprova os cadastros de profissionais.
+3. **Funções no Supabase:** publique `excluir-conta` (exclusão de conta pelo app, exigida pelas lojas) e
+   `conversa-ia`. Veja `docs/DESENVOLVIMENTO.md`.
+4. **E-mail de suporte:** troque `SUPPORT_EMAIL` em `src/lib/legal.ts` pelo e-mail real de atendimento. Ele aparece
+   na Política de privacidade e nos Termos.
+5. **E-mails de login:** em **Authentication → Sign In / Providers → Email**, deixe **Confirm email** ligado. Em
+   **URL Configuration**, use o endereço do site em **Site URL** e mantenha `com.coubit.skyro://**` nas Redirect URLs.
+   Para enviar muitos e-mails, configure um SMTP próprio em **Authentication → Emails → SMTP Settings** (o servidor
+   padrão do Supabase manda poucos e-mails por hora).
+6. **Conta para a revisão das lojas:** a Apple e o Google pedem um login para testar o app. Crie uma conta de pessoa
+   (e, se quiser, uma de profissional já aprovada) com e-mail e senha seus, e informe na ficha do app.
+
+### Links que as lojas pedem
+
+| Campo | Endereço |
+|---|---|
+| Política de privacidade | `https://skyro-final.vercel.app/privacidade` |
+| Termos de uso | `https://skyro-final.vercel.app/termos` |
+| Exclusão de conta (Google Play) | `https://skyro-final.vercel.app/privacidade#excluir-conta` |
+
+Os endereços só funcionam depois que esta versão estiver na `main` (a Vercel publica a `main`).
+
+### Ficha de privacidade
+
+O que declarar em **Segurança dos dados** (Play) e **Privacidade do app** (Apple): nome, e-mail, telefone (opcional),
+fotos, dados de saúde e de condicionamento físico, conteúdo do usuário (mensagens e posts) e localização aproximada
+(só para "Perto de você", não é guardada). Tudo ligado à conta, usado só para o app funcionar, sem rastreamento e sem
+anúncios. Os dados trafegam cifrados e a pessoa pode excluir a conta no app. O iOS já leva esse resumo no arquivo
+`ios/App/App/PrivacyInfo.xcprivacy`.
+
+### Classificação
+
+A Skyro é para maiores de 18 anos (está nos Termos). Na classificação de conteúdo, informe que há conteúdo gerado
+por usuários (comunidade e mensagens), com denúncia de posts. O app é só para iPhone (não iPad) e só em retrato.
+
 ## Publicar nas lojas
 
 **Play Store**
