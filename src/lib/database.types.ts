@@ -221,3 +221,37 @@ export interface Message {
   created_at: string
   read_at: string | null
 }
+
+/** Conversa da pessoa com a assistente (IA) e o resumo para os profissionais. */
+export interface AiCheckin {
+  id: string
+  person_id: string
+  /** sem_registro = o app convidou porque a pessoa sumiu; pessoa = ela abriu sozinha */
+  reason: 'sem_registro' | 'pessoa'
+  days_without_log: number | null
+  status: 'aberta' | 'concluida'
+  summary: string | null
+  problems: string[]
+  helps: string[]
+  /** a pessoa falou em risco à própria vida ou à saúde */
+  urgent: boolean
+  /** ia = escrito pela IA; roteiro = montado pelas respostas */
+  summary_source: 'ia' | 'roteiro' | null
+  created_at: string
+  finished_at: string | null
+}
+
+export interface AiCheckinMessage {
+  id: string
+  role: 'assistant' | 'user'
+  body: string
+  created_at: string
+}
+
+/** Resumo enviado pela pessoa a um profissional. */
+export interface AiCheckinReport {
+  checkin_id: string
+  professional_id: string
+  sent_at: string
+  read_at: string | null
+}

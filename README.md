@@ -49,6 +49,7 @@ A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e *
 - **Meus treinos (com ou sem personal):** a pessoa monta os próprios treinos, registra cada série e vê a evolução e os recordes. A **biblioteca de exercícios** tem vídeo e passo a passo, e o mapa do corpo mostra os músculos trabalhados na semana.
 - **Importar de outros apps:** treinos de musculação do **Hevy** (CSV) e corridas, pedais e natação do **Strava, Garmin** e outros (GPX ou TCX), sem duplicar nada.
 - **"A rotina mudou?":** a pessoa pede um ajuste (trocar o dia, substituir algo, aliviar a semana) e o profissional responde com uma proposta.
+- **Assistente quando a rotina some:** depois de 2 dias sem registrar, o Início pergunta "Está tudo bem?" e chama para conversar com a assistente (IA). Ela acolhe, entende o que aconteceu e dá dicas simples. No fim, monta um resumo (o que está acontecendo e o que ajudaria), a pessoa **revisa e escolhe para quais profissionais enviar**, e eles recebem o resumo no painel, com PDF para baixar. As mensagens ficam só com a pessoa.
 
 ### Para o profissional
 
@@ -59,6 +60,7 @@ A mesma entrada atende os dois lados: **"Para você"** (quem é acompanhado) e *
 
 - **Equipe do paciente:** cada profissional vê quem mais acompanha a pessoa, e a fila indica quem deve puxar a conversa (o personal para treinos perdidos, a nutricionista para água baixa).
 - **Plano na ficha:** cada profissional monta a parte dele (treino, plano alimentar, respiração ou exercícios de fisio), libera as versões adaptadas do treino e vê quanto foi feito nos últimos 7 dias.
+- **Resumos da assistente:** quem ficou dias sem registrar e conversou com a assistente aparece no topo de Hoje (urgentes primeiro), com o resumo na ficha e o **PDF** para baixar antes da consulta.
 - **Resumo da semana** cruzando as áreas (escrito por IA quando ela está ligada; sem IA, montado pelas regras) e **dica** que chega no Início da pessoa.
 
 ![Ficha do cliente no computador](docs/screenshots/profissional-ficha-desktop.png)
@@ -92,10 +94,12 @@ _Pesquisa rápida da equipe, sem acesso aos apps por dentro. Detalhes em [`docs/
   - faltou a 2 ou mais treinos na semana (dia sem registro não conta como falta);
   - bebeu menos de 50% da meta de água;
   - ficou 2 dias sem registrar.
-- **A IA só escreve o resumo da semana para o profissional**, cruzando as áreas: "nos dias com menos de 6h de sono, faltou aos treinos".
-- **Não diagnostica, não prescreve e não fala com o paciente.** Quem decide é o profissional.
-- **Envia o mínimo:** só o primeiro nome e os números dos registros. A chave da IA fica no servidor, nunca no celular.
-- **Sem IA, o app funciona igual:** se ela estiver desligada ou falhar, aparece um resumo montado pelas regras.
+- **A IA escreve o resumo da semana para o profissional**, cruzando as áreas: "nos dias com menos de 6h de sono, faltou aos treinos".
+- **A assistente só conversa quando a pessoa aceita** o convite (que aparece depois de 2 dias sem registro, pela mesma regra fixa do alerta). Ela acolhe e dá dicas gerais, e o resumo **só vai para um profissional se a pessoa revisar e escolher enviar**. O profissional nunca lê as mensagens.
+- **Risco à vida não passa pela IA:** se a pessoa fala em se machucar ou em não querer viver, uma regra fixa responde na hora com o SAMU (192) e o CVV (188) e marca o resumo como urgente.
+- **Não diagnostica e não prescreve.** Quem decide é o profissional.
+- **Envia o mínimo:** só o primeiro nome, os números dos registros e, na conversa, o que a própria pessoa escreveu. A chave da IA fica no servidor, nunca no celular.
+- **Sem IA, o app funciona igual:** se ela estiver desligada ou falhar, aparece um resumo montado pelas regras, e a assistente segue um roteiro fixo de perguntas e monta o resumo com as respostas da pessoa.
 
 ## Privacidade (LGPD)
 
@@ -115,6 +119,9 @@ flowchart LR
   FN -- confere o compartilhamento --> DB
   FN -- primeiro nome + números --> AI[Modelo de linguagem<br/>via API]
   FN -- cache do resumo --> DB
+  P -- conversa --> CI[Edge Function<br/>conversa-ia]
+  CI -- primeiro nome + conversa --> AI
+  CI -- resumo que a pessoa envia --> DB
 ```
 
 | Camada | Tecnologia |
@@ -127,8 +134,8 @@ flowchart LR
 
 ## Qualidade
 
-- **327 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, o strike, as datas, o resumo, o chat, a vitrine e o prompt da IA.
-- **Regras de acesso do banco** testadas num Postgres local, em 20 arquivos de teste: quem pode ver, gravar e revogar o quê.
+- **358 testes automáticos** cobrem as regras de alerta, o treino adaptado, os planos de corrida, bike, natação e Hyrox, a importação de arquivos, o strike, as datas, o resumo, o chat, a vitrine, os prompts da IA, a conversa com a assistente e o PDF do resumo.
+- **Regras de acesso do banco** testadas num Postgres local, em 21 arquivos de teste: quem pode ver, gravar e revogar o quê.
 - **Acessibilidade (WCAG 2.1 AA):** contraste, rótulos e áreas de toque de 44 px. As telas de entrada passam na auditoria automática (axe) sem violações, nos temas claro e escuro, de 320 a 1280 px.
 - **Testado em vários tamanhos de tela**, do iPhone SE ao iPad.
 

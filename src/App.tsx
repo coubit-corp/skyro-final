@@ -50,6 +50,8 @@ const Corrida = lazy(() => import('./pages/pessoa/Corrida').then((m) => ({ defau
 const Progresso = lazy(() => import('./pages/pessoa/Progresso').then((m) => ({ default: m.Progresso })))
 const ResumoSemana = lazy(() => import('./pages/pessoa/ResumoSemana').then((m) => ({ default: m.ResumoSemana })))
 const Rotina = lazy(() => import('./pages/pessoa/Rotina').then((m) => ({ default: m.Rotina })))
+const Conversa = lazy(() => import('./pages/pessoa/Conversa').then((m) => ({ default: m.Conversa })))
+const ConversaNova = lazy(() => import('./pages/pessoa/Conversa').then((m) => ({ default: m.ConversaNova })))
 const Saude = lazy(() => import('./pages/pessoa/Saude').then((m) => ({ default: m.Saude })))
 const Paciente = lazy(() => import('./pages/profissional/Paciente').then((m) => ({ default: m.Paciente })))
 const MensagensPro = lazy(() => import('./pages/profissional/Mensagens').then((m) => ({ default: m.Mensagens })))
@@ -144,6 +146,8 @@ export default function App() {
                 <Route path="/mensagens" element={<MensagensPessoa />} />
                 <Route path="/mensagens/:proId" element={<MensagensPessoa />} />
                 <Route path="/saude/mensagens" element={<Navigate to="/mensagens" replace />} />
+                <Route path="/conversa" element={<ConversaNova />} />
+                <Route path="/conversa/:id" element={<Conversa />} />
                 <Route path="/rotina" element={<Rotina />} />
                 <Route path="/plano" element={<Plano />} />
                 <Route path="/plano/treino" element={<TreinoAtivo />} />

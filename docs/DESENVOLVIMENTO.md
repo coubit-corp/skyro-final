@@ -31,7 +31,7 @@ Pré-requisito: Node.js 22.12 ou mais novo (versões 23 e 25 não são suportada
 
 3. No **SQL Editor** do Supabase, rode **em ordem**, um arquivo por vez (New query → colar → Run):
    1. as migrations de `supabase/migrations/`, na ordem do nome do arquivo
-   2. os seeds de `supabase/seed/`, de `01_contas_demo.sql` até `11_meus_treinos_demo.sql`, na ordem do nome do arquivo
+   2. os seeds de `supabase/seed/`, de `01_contas_demo.sql` até `12_conversa_demo.sql`, na ordem do nome do arquivo
 
    Rode cada migration uma vez só: rodar de novo dá erro "already exists" (só a `20261118000002_mensagens.sql` pode ser repetida). Se uma parar no meio, o banco fica pela metade; em projeto de teste, o mais simples é recriar o projeto ou apagar as tabelas e começar de novo. Os seeds podem ser rodados de novo quando os dados demo ficarem bagunçados: eles apagam e recriam tudo com as datas de hoje.
 
@@ -78,6 +78,12 @@ Sem isto o app funciona igual: a ficha do paciente mostra o resumo **montado por
    supabase functions deploy resumo-semanal
    ```
 
+   ```bash
+   supabase functions deploy conversa-ia
+   ```
+
+A função `conversa-ia` (a assistente que conversa com a pessoa) precisa ser publicada mesmo sem chave: sem `ANTHROPIC_API_KEY`, ela conversa por um roteiro fixo de perguntas e monta o resumo com as respostas. Ela usa a chave de serviço do Supabase (`SUPABASE_SERVICE_ROLE_KEY`), que o Supabase já entrega às Edge Functions; não é preciso cadastrar.
+
 Pronto: ao abrir um paciente, o selo do resumo muda de **Automático** para **Escrito por IA**. O resumo é guardado e só é gerado de novo quando há registro novo ou o dia vira. Cada resumo novo é uma chamada paga à API; para desligar, apague o secret e o app volta para o resumo por regras.
 
 ### Publicar na Vercel
@@ -118,7 +124,7 @@ src/
     profissional/  telas do painel do profissional
     equipe/        área da equipe Skyro (aprovar ou recusar registros)
 supabase/
-  functions/     Edge Function resumo-semanal (resumo por IA)
+  functions/     Edge Functions resumo-semanal (resumo por IA) e conversa-ia (assistente)
   migrations/    SQL do banco (tabelas + regras de acesso)
   seed/          dados de demonstração
   tests/         testes das regras de acesso num Postgres local
@@ -151,6 +157,7 @@ docs/            especificação, pitch, análise de mercado, telas do app e gui
 | `20261128000004_corrida.sql` | Corridas importadas (GPX ou TCX) ou registradas à mão, e plano progressivo de corrida (`running_plans`) |
 | `20261129000001_natacao_e_bike.sql` | Natação e bike como atividades, e um plano progressivo por esporte |
 | `20261129000002_hyrox.sql` | Hyrox como atividade e como plano progressivo (completar a primeira prova ou baixar o tempo) |
+| `20261210000001_conversa_ia.sql` | Conversa com a assistente: conversas (`ai_checkins`), mensagens (`ai_checkin_messages`, só a pessoa lê) e os envios do resumo aos profissionais (`ai_checkin_reports`) |
 
 Regra central, garantida pelo banco (RLS) e não só pela tela: **o profissional só lê a rotina de quem compartilhou com ele, e perde o acesso na hora em que a pessoa revoga.**
 
@@ -165,13 +172,16 @@ Regra central, garantida pelo banco (RLS) e não só pela tela: **o profissional
 - **Redes sociais:** o banco só aceita links `https` do próprio site de cada rede (Instagram, Facebook, TikTok, YouTube, LinkedIn) e `https` para o site. Contas demo não colocam links.
 - **Avaliações:** só avalia quem já compartilhou a rotina com o profissional (mesmo que tenha parado), uma por pessoa. A avaliação mostra só o primeiro nome e a inicial do sobrenome, gravados pelo banco. Psicólogos não recebem avaliações públicas (regras do CFP). Conta demo só avalia profissional demo.
 - **Mensagens:** só conversa quem tem compartilhamento ativo. Quando a pessoa para de compartilhar, o profissional perde o acesso à conversa (inclusive ao histórico) e ninguém manda mensagem nova; a pessoa continua lendo o próprio histórico. Ninguém edita nem apaga mensagens, e só quem recebeu marca como lida. Contas demo só conversam com contas demo. Sem tempo real: a conversa aberta é buscada de novo a cada 8 s.
+- **Conversa com a assistente:** só a Edge Function `conversa-ia` grava conversas, mensagens e resumos (com a chave de serviço); pelo app ninguém escreve mensagem "da assistente" nem muda um resumo. As mensagens são só da pessoa. O resumo só chega a um profissional que a pessoa escolheu e que tem compartilhamento ativo; ao revogar, ele deixa de ver. A pessoa pode apagar a conversa, e o resumo some para todos. No máximo uma conversa aberta por pessoa, 5 conversas novas por dia e 12 mensagens por conversa.
 - **Equipe (admin):** o papel só é dado por SQL; o cadastro pelo app nunca cria admin. O selo só muda pela função `review_professional()`, que confere o papel de quem chama. A conta demo da equipe só decide sobre perfis demo.
 
 ## Como a IA entra
 
 - **Quem está em "Atenção" é decidido por regras fixas** (`src/lib/alerts.ts`), nunca pela IA.
-- **A IA só escreve o texto do resumo para o profissional**: não fala com o paciente, não diagnostica e não prescreve (`supabase/functions/resumo-semanal/prompt.ts`).
-- **O que vai para a IA:** só o primeiro nome e os números dos últimos 14 dias.
+- **No resumo da semana, a IA só escreve o texto para o profissional**: não diagnostica e não prescreve (`supabase/functions/resumo-semanal/prompt.ts`).
+- **A assistente conversa com a pessoa só quando ela aceita** o convite do Início (2 dias ou mais sem registro, regra em `src/lib/checkin.ts`). Ela acolhe, dá dicas gerais e, no fim, escreve o resumo; a pessoa revisa e escolhe para quem enviar (`supabase/functions/conversa-ia/prompt.ts`). Fala de risco à própria vida tem resposta fixa com SAMU (192) e CVV (188), sem passar pela IA, e marca o resumo como urgente.
+- **PDF do resumo:** gerado no próprio aparelho, sem biblioteca externa (`src/lib/pdf.ts`).
+- **O que vai para a IA:** no resumo da semana, só o primeiro nome e os números dos últimos 14 dias; na conversa, o primeiro nome, os dias sem registro, as áreas da equipe e o que a pessoa escreveu.
 - **Cache:** o resumo só é refeito quando há registro novo ou o dia vira.
 - **Reserva:** sem chave, ou se a IA falhar ou recusar, aparece o resumo por regras (`src/lib/weekSummary.ts`).
 
