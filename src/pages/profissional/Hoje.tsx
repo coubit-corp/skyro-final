@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { PendingAdjustments } from '../../components/Adjustments'
+import { CheckinReportCard } from '../../components/CheckinReports'
 import { Avatar } from '../../components/Avatar'
 import { DemoBanner } from '../../components/DemoBanner'
 import { Logo } from '../../components/Logo'
@@ -10,6 +11,7 @@ import { SignOutButton } from '../../components/SignOutButton'
 import { ProUnreadBadge } from '../../components/UnreadBadge'
 import { ErrorState, Skeleton } from '../../components/ui'
 import { useAdjustments } from '../../hooks/useAdjustments'
+import { useReceivedReports } from '../../hooks/useCheckin'
 import { useGreeting } from '../../hooks/useAccount'
 import { useProConversations } from '../../hooks/useMessages'
 import { usePatients } from '../../hooks/useProData'
@@ -25,6 +27,7 @@ export function Hoje() {
   const patients = usePatients()
   const requests = useAdjustments('professional')
   const conversations = useProConversations()
+  const reports = useReceivedReports()
 
   const unread = useMemo(() => (conversations.data ?? []).filter((c) => c.unread > 0), [conversations.data])
   const attention = useMemo(() => groupPatients(patients.data ?? []).atencao, [patients.data])
@@ -33,8 +36,17 @@ export function Hoje() {
     return waitingForPro(requests.data ?? []).filter((r) => ids.has(r.person_id)).length
   }, [requests.data, patients.data])
 
+  // Resumos de conversa com a assistente ainda não lidos (urgentes primeiro).
+  const newReports = useMemo(
+    () =>
+      (reports.data ?? [])
+        .filter((r) => !r.read_at)
+        .sort((a, b) => Number(b.ai_checkins.urgent) - Number(a.ai_checkins.urgent)),
+    [reports.data],
+  )
+
   const loading = patients.isLoading || conversations.isLoading || requests.isLoading
-  const pending = waiting + unread.length + attention.length
+  const pending = waiting + unread.length + attention.length + newReports.length
 
   return (
     <section className="space-y-4">
@@ -76,6 +88,22 @@ export function Hoje() {
         </div>
       ) : (
         <>
+          {newReports.length > 0 && (
+            <section aria-label="Resumos da assistente" className="space-y-2">
+              <h2 className="eyebrow pt-1">Resumos da assistente · {newReports.length}</h2>
+              <p className="text-xs text-muted">
+                Quem ficou dias sem registrar conversou com a assistente e escolheu enviar o resumo para você.
+              </p>
+              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {newReports.map((r) => (
+                  <li key={r.checkin_id} className="min-w-0">
+                    <CheckinReportCard report={r} compact />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <PendingAdjustments patients={patients.data!} />
 
           {unread.length > 0 && (
@@ -116,7 +144,7 @@ export function Hoje() {
             <div className="card text-sm text-muted">
               {patients.data!.length === 0
                 ? 'Você ainda não acompanha ninguém. Quando alguém compartilhar a rotina com você, os pedidos e as mensagens aparecem aqui.'
-                : 'Sem pedidos de ajuste, mensagens não lidas ou alertas. '}
+                : 'Sem pedidos de ajuste, mensagens não lidas, resumos novos ou alertas. '}
               {patients.data!.length > 0 && (
                 <Link to="/pro/clientes" className="font-semibold text-primary">
                   Ver todos os clientes

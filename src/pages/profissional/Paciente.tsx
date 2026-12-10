@@ -2,9 +2,11 @@ import { AlertTriangle, ChevronLeft, MessageSquare, Send, Sparkles } from 'lucid
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
+import { CheckinReportCard } from '../../components/CheckinReports'
 import { DemoBanner } from '../../components/DemoBanner'
 import { PlanEditor } from '../../components/PlanEditor'
 import { ErrorState, SectionTitle, Skeleton } from '../../components/ui'
+import { useReceivedReports } from '../../hooks/useCheckin'
 import { useAiSummary, useMyProfessional, usePatient, usePatientTeam, useSendTip } from '../../hooks/useProData'
 import { evaluatePatient, RULE_TEXT, type Alert } from '../../lib/alerts'
 import { addDays, dayOfMonth, formatHours, formatMinutes, today, weekdayShort } from '../../lib/dates'
@@ -26,6 +28,7 @@ export function Paciente() {
   const team = usePatientTeam(id)
   const me = useMyProfessional()
   const sendTip = useSendTip()
+  const reports = useReceivedReports(id)
   const [tip, setTip] = useState('')
   const [sent, setSent] = useState(false)
   const todayIso = today()
@@ -148,6 +151,16 @@ export function Paciente() {
                 ))}
               </ul>
             </div>
+          )}
+
+          {/* Conversas com a assistente que a pessoa enviou para este profissional */}
+          {(reports.data?.length ?? 0) > 0 && (
+            <section aria-label="Resumos da assistente" className="space-y-2">
+              <h2 className="eyebrow">Conversas com a assistente · {reports.data!.length}</h2>
+              {reports.data!.slice(0, 3).map((r) => (
+                <CheckinReportCard key={r.checkin_id} report={r} />
+              ))}
+            </section>
           )}
 
           {/* Resumo da semana: IA quando disponível; senão, o resumo por regras */}

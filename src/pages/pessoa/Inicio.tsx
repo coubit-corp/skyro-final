@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { Avatar } from '../../components/Avatar'
+import { CheckinInvite } from '../../components/CheckinInvite'
 import { DemoBanner } from '../../components/DemoBanner'
 import { PersonUnreadBadge } from '../../components/UnreadBadge'
 import { useGreeting } from '../../hooks/useAccount'
@@ -97,6 +98,9 @@ export function Inicio() {
               : remaining === 1 ? 'Falta 1 hábito para fechar o dia.' : `Faltam ${remaining} hábitos para fechar o dia.`}
         </p>
       </div>
+
+      {/* Sumiu da rotina há 2 dias ou mais: a assistente chama para conversar */}
+      <CheckinInvite firstName={profile?.full_name?.split(' ')[0] || 'você'} />
 
       {/* Próximo passo: a ação mais útil agora vem antes da sequência */}
       {next && (
